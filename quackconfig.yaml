@@ -1,3 +1,7 @@
 metadata:
   name: DuckBounce
   version: '1.0.0'
+dependencies:
+  grafika:
+    source:
+      path: '~/duckling-biblioteki/grafika'   
