@@ -1,5 +1,5 @@
 import core.builtins.*;
-import src.gameObjects.*;
+import gameObjects.*;
 import grafika;
 import handler;
 
@@ -13,7 +13,7 @@ fun main() = {
 
     while (not input.closeRequested
            and not grafika.keyPressed(grafika.KEY_ESCAPE)) {
-        handler.handleFrame(gs);
+        handler.handleFrame(&gs);
     }
     grafika.windowClose();
     return 0;

@@ -1,15 +1,15 @@
-let number_of_upgrades = 4;
+const number_of_upgrades = 4;
 
 class GameState {
-    upgrade_level: i64[number_of_upgrades];
-    max_upgrade_level: i64[number_of_upgrades];
-    upgrade_costs: List[i64][number_of_upgrades];
+    upgrade_level: i32[number_of_upgrades];
+    max_upgrade_level: i32[number_of_upgrades];
+    upgrade_costs: List[i32][number_of_upgrades];
     money: i64 = 200;
 
     fun initiateUpgrades() -> () = {
         max_upgrade_level = [4,4,4,4];
 
-        var list: List[i64];
+        var list: List[i32];
 
         # Kaczki count.
         list.push(1);
@@ -50,7 +50,7 @@ class GameState {
         if (upgrade_level[idx] == max_upgrade_level[idx]) {
             return false;
         }
-        if (upgrade_costs[idx].at(upgrade_level[idx] > money) {
+        if (upgrade_costs[idx].at(upgrade_level[idx]) > money) {
             return false;
         }
         money -= upgrade_costs[idx].at(upgrade_level[idx]);
