@@ -8,6 +8,11 @@ class GameState {
     upgrade_costs: List[i32][number_of_upgrades];
     money: i64 = 200;
 
+    duck_size: i64;
+    duck_speed: f64;
+
+    ducks: List[Duck];
+
     fun initiateUpgrades() -> () = {
         max_upgrade_level = [4,4,4,4]
 
@@ -66,6 +71,6 @@ class GameState {
 
 }
 
-# class Duck {
+class Duck {
 
-# }
+}

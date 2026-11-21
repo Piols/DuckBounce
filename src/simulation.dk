@@ -1,0 +1,5 @@
+import src.GameState.*;
+
+fun handleSimulation(gs: ref GameState) = {
+
+}
