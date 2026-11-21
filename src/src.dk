@@ -3,23 +3,18 @@ import gameObjects.*;
 import grafika;
 import handler;
 
+extern ("C") fundecl time(_: cptr u8) -> i64;
+
 fun main() = {
+    var t_null: cptr u8;
+    grafika.randomSeed(time(t_null) as u32);
+
     var gs: GameState;
     gs.initiate();
 
     gs.initializeDucks();
     gs.initializeWalls();
 
-    gs.ducks.at(1).setPosition(
-        &gs,
-        (
-            0 as f32,
-            0 as f32,
-        )
-    );
-
-    gs.ducks.at(0).setSpeed(&gs, (-600.0, 200.0));
-    gs.ducks.at(1).setSpeed(&gs, (100.0, 200.0));
 
     handler.windowLoop(&gs);
     return 0;

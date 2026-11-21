@@ -136,8 +136,7 @@ fun handleFrame(gs: ref GameState) -> () = {
     drawButton(gs, UPGRADES.SIZE, margin, margin + button_height_offset + button_gap_size + button_size);
     drawButton(gs, UPGRADES.LAKE, margin + button_gap_size + button_size, margin + button_height_offset + button_gap_size + button_size);
 
-    # see where to call it:
-    sim.handleSimulation(gs);
+
 
     drawDucks(gs);
 
