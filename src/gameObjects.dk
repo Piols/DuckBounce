@@ -1,4 +1,5 @@
 import src.array_to_list.*;
+import fizyka.kola as k;
 
 const number_of_upgrades = 4;
 
@@ -56,5 +57,5 @@ class GameState {
 }
 
 class Duck {
-
+    pos: k.Vec2;
 }

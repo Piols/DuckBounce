@@ -1,4 +1,4 @@
-import src.gameObject.*;
+import src.gameObjects.*;
 
 import fizyka.start as start;
 import fizyka.gra as gra;
