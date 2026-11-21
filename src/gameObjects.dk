@@ -24,7 +24,7 @@ class GameState {
     money: i64 = 1000;
 
     duck_size: i32 = 100;
-    duck_speed: f64;
+    duck_speed: f64 = 10f64;
 
     lake_size: i32;
 
@@ -46,7 +46,12 @@ class GameState {
     }
 
     fun initializeDucks() -> () = {
-        sim.addDuck(self, (random.randomInt(0+200, 846-200) as f32, random.randomInt(0+200, 600-200) as f32 ));
+        sim.addDuck(
+            self,
+            (random.randomInt(0+200, 846-200) as f32,
+            random.randomInt(0+200, 600-200) as f32 ),
+            duck_speed as i32
+        );
     }
 
     fun initializeWalls() -> () = {

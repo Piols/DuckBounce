@@ -6,6 +6,8 @@ import fizyka.kola.*;
 import fizyka.zbior.*;
 import core.panicking as p;
 
+import src.random as r;
+
 # tmp import:
 import src.handler as h;
 import grafika.*;
@@ -92,10 +94,14 @@ class SimState {
 }
 
 
-fun addDuck(gs: ref GameState, screen_position: (f32, f32)) = {
+fun addDuck(gs: ref GameState, screen_position: (f32, f32), base_speed: i32) = {
     let body_number = gs.sim_state.addBall();
     gs.ducks.push(Duck(body_number));
     gs.ducks.at(gs.ducks.length() - 1).setPosition(gs, screen_position);
+
+    var speed_x = base_speed * r.randPlusMinus();
+    var speed_y = base_speed * r.randPlusMinus();
+    gs.ducks.at(gs.ducks.length() - 1).setSpeed(gs, (speed_x as f32, speed_y as f32));
 }
 
 fun handleSimulation(gs: ref GameState) = {
