@@ -13,7 +13,7 @@ class GameState {
     upgrade_level: i32[number_of_upgrades];
     max_upgrade_level: i32[number_of_upgrades];
     upgrade_costs: List[i32][number_of_upgrades];
-    money: i64 = 200;
+    money: i64 = 100;
 
     duck_size: i64;
     duck_speed: f64;
@@ -25,9 +25,9 @@ class GameState {
 
         # Kaczki count.
         upgrade_costs[UPGRADES.COUNT] = arrayToList[4]([1,2,3,4]);
-        upgrade_costs[UPGRADES.SPEED] = arrayToList[4]([1,2,3,4]);
-        upgrade_costs[UPGRADES.SIZE] = arrayToList[4]([1,2,3,4]);
-        upgrade_costs[UPGRADES.LAKE] = arrayToList[4]([1,2,3,4]);
+        upgrade_costs[UPGRADES.SPEED] = arrayToList[4]([10,20,30,40]);
+        upgrade_costs[UPGRADES.SIZE] = arrayToList[4]([10,20,30,40]);
+        upgrade_costs[UPGRADES.LAKE] = arrayToList[4]([10,20,30,40]);
     }
 
     fun tryUpgrade(idx: i64) -> bool = {
@@ -52,6 +52,25 @@ class GameState {
 
     fun getMoney() -> i64 = {
         return money;
+    }
+
+    fun canUpgrade(idx: i32) -> bool = {
+        return money >= upgrade_costs[idx].at(upgrade_level[idx]);
+    }
+
+    fun getCurrLevel(idx: i32) -> i32 = {
+        return upgrade_level[idx];
+    }
+
+    fun getCost(idx: i32) -> i64 = {
+        if (upgrade_level[idx] == max_upgrade_level[idx]) {
+            return -1i64;
+        }
+        return upgrade_costs[idx].at(upgrade_level[idx]);
+    }
+
+    fun getMaxLevel(idx: i32) -> i32 = {
+        return max_upgrade_level[idx];
     }
 
 }

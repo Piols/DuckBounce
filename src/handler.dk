@@ -8,11 +8,51 @@ fun drawTextCentered(text: str, x: i32, y: i32, size: i32, rgba: u32) -> i32 = {
     return textDefault(text, x - (text_width / 2), y - (size / 2), size, rgba);
 }
 
+const width = 1450;
+const height = 800;
+
+const margin = 100;
+
+const playfield_width = 846;
+const playfield_height = 600;
+
+const playfield_start_x = width - margin - playfield_width;
+const playfield_start_y = height - margin - playfield_height;
+
+
+const button_size = 127;
+const button_gap_size = 100;
+const button_height_offset = 100;
+
+const button_text_size = 50;
+const button_text_offset_size = 5;
+const desc_text_size = 20;
+const money_text_size = 60;
+
+fun upgradeColor(gs: ref GameState, idx: i32) -> u32 = {
+    return if gs.canUpgrade(idx) then WHITE else GRAY;
+}
+
+fun drawButton(gs: ref GameState, idx: i32, x: i32, y: i32) -> () = {
+    rectangle(x, y, button_size, button_size, upgradeColor(gs, idx));
+    var bttxt = if gs.getCost(idx) == -1 then f"MAX" else f"${gs.getCost(idx)}";
+    drawTextCentered(bttxt.asSlice(), x + button_size / 2, y + button_size / 2, button_text_size, BLACK);
+}
+
 fun handleFrame(gs: ref GameState) -> () = {
     frameBegin(BLACK);
     handleInput(gs);
-    rectangle(0, 0, 1200, 800, SKYBLUE);
-    drawTextCentered(gs.getMoney().toString().asSlice(), 600, 400, 200, BLACK);
+    rectangle(0, 0, width, height, BROWN);
+    rectangle(playfield_start_x, playfield_start_y, playfield_width, playfield_height, DARKGREEN);
+
+    drawTextCentered(f"MONEY: ${gs.getMoney()}".asSlice(), margin + button_size + button_gap_size / 2, margin + money_text_size / 2, money_text_size, YELLOW);
+
+    # Duck Count button.
+    drawButton(gs, UPGRADES.COUNT, margin, margin + button_height_offset);
+    drawButton(gs, UPGRADES.SPEED, margin + button_gap_size + button_size, margin + button_height_offset);
+    drawButton(gs, UPGRADES.SIZE, margin, margin + button_height_offset + button_gap_size + button_size);
+    drawButton(gs, UPGRADES.LAKE, margin + button_gap_size + button_size, margin + button_height_offset + button_gap_size + button_size);
+
     frameEnd();
     return;
 }
