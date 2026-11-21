@@ -8,6 +8,7 @@ fun main() = {
     gs.initiate();
 
     gs.initializeDucks();
+    gs.initializeWalls();
 
     gs.ducks.at(1).setPosition(
         &gs,

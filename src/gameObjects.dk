@@ -43,6 +43,10 @@ class GameState {
         sim.addDuck(self);
     }
 
+    fun initializeWalls() -> () = {
+        sim_state.addWall((0.0, -10.0), (846.0, 0.0));
+    }
+
     fun tryUpgrade(idx: i64) -> bool = {
         if (idx >= number_of_upgrades) {
             return false;

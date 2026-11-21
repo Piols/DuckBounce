@@ -33,10 +33,15 @@ class SimState {
         start.closeGame(&game_session);
     }
 
-    fun addWall() = {
+    fun addWall(from: (f64, f64), to: (f64, f64)) -> () = {
         var settings = start.ObjectSettings();
         settings.dynamic = false;
-        var add_res: gra.PairResult = start.addBox(&game_session, Vec2(0.0, -0.5), Vec2(10.0, 0.5), settings);
+        var add_res: gra.PairResult = start.addBox(
+            &game_session,
+            Vec2(from._1 as f32, from._2 as f32), 
+            Vec2(((to._1 - from._1)/2.0) as f32, ((to._2 - from._2)/2.0) as f32),
+            settings
+        );
 
         if (add_res.status != gra.OK) p.panic();
 

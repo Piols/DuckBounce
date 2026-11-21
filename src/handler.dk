@@ -61,8 +61,8 @@ fun windowLoop(gs: ref GameState) -> i32 = {
         inputPoll(&input);
         handleInput(gs, &input);
 
-        print(gs.ducks.length());
-        print(f"{gs.ducks.at(0).getDrawingPosition(&gs)}");
+        # print(gs.ducks.length());
+        # print(f"{gs.ducks.at(0).getDrawingPosition(&gs)}");
 
         let physics_budget = start.queueTime(&gs.sim_state.game_session, (frameTime() * 1000000000.0) as i64);
         
