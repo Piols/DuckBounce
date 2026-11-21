@@ -68,7 +68,18 @@ fun windowLoop(gs: ref GameState) -> i32 = {
         let physics_budget = start.queueTime(&gs.sim_state.game_session, (frameTime() * 1000000000.0) as i64);
         
         var krok = 0;
-        while (krok < physics_budget.steps) { start.tick(&gs.sim_state.game_session); krok += 1; }
+        while (krok < physics_budget.steps) {
+            start.tick(&gs.sim_state.game_session);
+            krok += 1;
+
+            let events = gra.copyContactEvents(gs.sim_state.game_session.world);
+        
+            var z: i64 = 0;
+            while (z < events.begin.length()) {
+                gs.money += 1;
+                z += 1;
+            }
+        }
 
         handleFrame(gs);
     }

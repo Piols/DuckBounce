@@ -3,12 +3,17 @@ import src.gameObjects.*;
 import fizyka.start as start;
 import fizyka.gra as gra;
 import fizyka.kola.*;
+import fizyka.zbior.*;
 import core.panicking as p;
 
 # tmp import:
 import src.handler as h;
 import grafika.*;
 
+
+fun sameBody(a: gra.BodyNumber, b: gra.BodyNumber) -> bool = {
+    return a.slot == b.slot and equalKey(a.birthTicket, b.birthTicket);
+}
 
 class SimState {
     game_session: start.GameSession;
@@ -79,6 +84,8 @@ class SimState {
             settings
         );
         if (add_res.status != gra.OK) p.panic();
+
+        gra.enableBodyContactEvents(game_session.world, add_res.body.number, true);
         return add_res.body.number;
     }
 
