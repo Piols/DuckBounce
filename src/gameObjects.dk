@@ -15,8 +15,10 @@ class GameState {
     upgrade_costs: List[i32][number_of_upgrades];
     money: i64 = 100;
 
-    duck_size: i64;
+    duck_size: i32;
     duck_speed: f64;
+
+    lake_size: i32;
 
     ducks: List[Duck];
 
@@ -83,6 +85,32 @@ class GameState {
 
     fun getMaxLevel(idx: i32) -> i32 = {
         return max_upgrade_level[idx];
+    }
+
+    fun getCurrValue(idx: i32) -> i32 = {
+        if (idx == UPGRADES.COUNT) {
+            return ducks.length() as i32;
+        }
+        if (idx == UPGRADES.SPEED) {
+            return duck_speed as i32;
+        }
+        if (idx == UPGRADES.SIZE) {
+            return duck_size;
+        }
+        if (idx == UPGRADES.LAKE) {
+            return lake_size;
+        }
+        return -1;
+    }
+
+    fun isMaxed() -> bool = {
+        var res = true;
+        var idx = 0;
+        while (idx < 4) {
+            res = res and (upgrade_level[idx] == max_upgrade_level[idx]);
+            idx += 1;
+        }
+        return res;
     }
 
 }

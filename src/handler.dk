@@ -34,10 +34,13 @@ fun upgradeColor(gs: ref GameState, idx: i32) -> u32 = {
     return if gs.canUpgrade(idx) then WHITE else GRAY;
 }
 
+let texts = ["Duck count: ", "Duck speed: ", "Duck size: ", "Lake size: "];
+
 fun drawButton(gs: ref GameState, idx: i32, x: i32, y: i32) -> () = {
     rectangle(x, y, button_size, button_size, upgradeColor(gs, idx));
     var bttxt = if gs.getCost(idx) == -1 then f"MAX" else f"${gs.getCost(idx)}";
     drawTextCentered(bttxt.asSlice(), x + button_size / 2, y + button_size / 2, button_text_size, BLACK);
+    drawTextCentered(f"{texts[idx]}{gs.getCurrValue(idx)}".asSlice(), x + button_size / 2, y + button_size + button_text_offset_size + desc_text_size / 2, desc_text_size, YELLOW);
 }
 
 fun handleFrame(gs: ref GameState) -> () = {
