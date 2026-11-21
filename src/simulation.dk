@@ -92,9 +92,10 @@ class SimState {
 }
 
 
-fun addDuck(gs: ref GameState) = {
+fun addDuck(gs: ref GameState, screen_position: (f32, f32)) = {
     let body_number = gs.sim_state.addBall();
     gs.ducks.push(Duck(body_number));
+    gs.ducks.at(gs.ducks.length() - 1).setPosition(gs, screen_position);
 }
 
 fun handleSimulation(gs: ref GameState) = {

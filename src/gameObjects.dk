@@ -5,6 +5,7 @@ import src.simulation as sim;
 import fizyka.start as start;
 import core.panicking as p;
 import src.etherealTexts.*;
+import src.random;
 
 const number_of_upgrades = 4;
 
@@ -45,8 +46,7 @@ class GameState {
     }
 
     fun initializeDucks() -> () = {
-        sim.addDuck(self);
-        sim.addDuck(self);
+        sim.addDuck(self, (random.randomInt(0+200, 846-200) as f32, random.randomInt(0+200, 600-200) as f32 ));
     }
 
     fun initializeWalls() -> () = {

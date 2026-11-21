@@ -1,0 +1,7 @@
+import grafika;
+
+
+fun randomInt(min: i32, max: i32) -> i32 = 
+    grafika.random(min, max);
+
+
