@@ -41,9 +41,9 @@ fun drawDuckTexture(pos: (f32, f32), size: i32, rgba: u32) -> i32 = {
     if (index < 0i64) return (-index) as i32;
 
     var duck_rect = Rectangle(0f32, 0f32, 375f32, 375f32);
-    var target_rect = Rectangle(pos._1, pos._2, size as f32, size as f32);
+    var target_rect = Rectangle(pos._1 + playfield_start_x as f32, pos._2 + playfield_start_y as f32, size as f32, size as f32);
 
-    raylib::DrawTexturePro(state.slots.at(index).texture, duck_rect, target_rect, Vector2(), 0f32, color(rgba));
+    raylib.DrawTexturePro(state.slots.at(index).texture, duck_rect, target_rect, Vector2(), 0f32, color(rgba));
     return OK;
 }
 
@@ -81,8 +81,6 @@ fun handleFrame(gs: ref GameState) -> () = {
 
     rectangle(playfield_start_x, playfield_start_y, playfield_width, playfield_height, DARKGREEN);
 
-    drawDucks(gs);
-
     drawTextCentered(f"MONEY: ${gs.getMoney()}".asSlice(), margin + button_size + button_gap_size / 2, margin + money_text_size / 2, money_text_size, YELLOW);
 
     if (gs.isMaxed()) {
@@ -97,6 +95,8 @@ fun handleFrame(gs: ref GameState) -> () = {
 
     # see where to call it:
     sim.handleSimulation(gs);
+
+    drawDucks(gs);
 
     frameEnd();
     return;

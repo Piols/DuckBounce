@@ -20,7 +20,7 @@ class GameState {
     upgrade_costs: List[i32][number_of_upgrades];
     money: i64 = 1000;
 
-    duck_size: i32;
+    duck_size: i32 = 100;
     duck_speed: f64;
 
     lake_size: i32;
