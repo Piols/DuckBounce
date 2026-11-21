@@ -46,13 +46,25 @@ class GameState {
 
     fun initializeWalls() -> () = {
         sim_state.addWall(
-            self.toWorld((0.0, 10.0)),
-            self.toWorld((846.0, 0.0))
+            self.toWorld((0.0, 0.0)),
+            self.toWorld((846.0, -50.0))
         );
-        sim_state.addWall(self.toWorld((-10.0, 600.0)), self.toWorld((0.0, 0.0)));
 
-        # sim_state.addWall(self.toWorld((0.0, 600.0)), self.toWorld((846.0, 610.0)));
-        # sim_state.addWall(self.toWorld((846.0, 0.0)), self.toWorld((846.0+10.0, 600.0)));
+        sim_state.addWall(
+            self.toWorld((-50.0, 600.0)),
+            self.toWorld((0.0, 0.0))
+        );
+
+        # sim_state.addWall(
+        #     self.toWorld((0.0, 610.0)),
+        #     self.toWorld((846.0, 600.0))
+        # );
+
+        # sim_state.addWall(
+        #     self.toWorld((846.0, 600.0)),
+        #     self.toWorld((846.0+10.0, 0.0))
+        # );
+
         
     }
 
@@ -136,6 +148,10 @@ class GameState {
             p.panic();
         }
         return res.value;
+    }
+
+    fun screenLengthToPhysics(length: f64) -> f64 = {
+        return length / 50.0;
     }
 
 }

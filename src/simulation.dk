@@ -40,6 +40,7 @@ class SimState {
         
         var half_size = Vec2((to.x - from.x)/2.0, (to.y - from.y)/2.0);
         if (half_size.x <= 0.0 or half_size.y <= 0.0) {
+            print(f"{from} -> {to}\n");
             print(f"Invalid wall size! {half_size}\n");
             p.panic();
         }
@@ -57,13 +58,13 @@ class SimState {
 
         wall_objects.push(wall_number);
 
-        print("added Wall!!\n");
+        # print("added Wall!!\n");
     }
 
     fun addBall() -> gra.BodyNumber = {
         var settings = start.ObjectSettings();
         settings.restitution = 0.0;
-        var add_res: gra.PairResult = start.addBall(&game_session, Vec2(0.0, 0.0), 1 as f32, settings);
+        var add_res: gra.PairResult = start.addBall(&game_session, Vec2(0.0, 0.0), (100.0 / 50.0 / 2.0) as f32, settings);
         if (add_res.status != gra.OK) p.panic();
         return add_res.body.number;
     }
