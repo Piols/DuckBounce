@@ -123,9 +123,10 @@ class Duck {
     }
 
     fun getDrawingPosition(gs: ref GameState) -> (f32, f32) = {
-        return start.toScreen(
+        var vec2 = start.toScreen(
             &gs.sim_state.game_session,
             self.getPhysicsPosition(gs)
         ).value;
+        return (vec2.x as f32, vec2.y as f32);
     }
 }
