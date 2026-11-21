@@ -2,6 +2,7 @@ import src.array_to_list.*;
 import fizyka.kola as k;
 import fizyka.gra;
 import src.simulation as sim;
+import fizyka.start as start;
 
 const number_of_upgrades = 4;
 

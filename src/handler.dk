@@ -61,7 +61,7 @@ fun windowLoop(gs: ref GameState) -> i32 = {
         inputPoll(&input);
         handleInput(gs, &input);
 
-        let physics_budget = start.queueTime(&gs.sim_state.game_session, (grafika.frameTime() * 1000000000.0) as i64);
+        let physics_budget = start.queueTime(&gs.sim_state.game_session, (frameTime() * 1000000000.0) as i64);
         
         var krok = 0;
         while (krok < physics_budget.steps) { start.tick(&gs.sim_state.game_session); krok += 1; }
@@ -81,7 +81,7 @@ fun handleFrame(gs: ref GameState) -> () = {
     drawTextCentered(f"MONEY: ${gs.getMoney()}".asSlice(), margin + button_size + button_gap_size / 2, margin + money_text_size / 2, money_text_size, YELLOW);
 
 
-    drawDuck(0, 0, 200, YELLOW);
+    drawDuckTexture(0, 0, 200, YELLOW);
 
     if (gs.isMaxed()) {
         drawTextCentered(f"YOU WIN!!1!".asSlice(), margin + button_size + button_gap_size / 2, height - margin - money_text_size / 2, money_text_size, YELLOW);
@@ -109,14 +109,14 @@ fun drawButton(gs: ref GameState, idx: i32, x: i32, y: i32) -> () = {
 }
 
 fun duckColor(duck: ref Duck) -> u32 = {
-    if duck.is_wet then 0xb1fc03ffu32 else 0xf0fc03ffu32;
+    return if duck.is_wet then 0xb1fc03ffu32 else 0xf0fc03ffu32;
 }
 
 fun drawDucks(gs: ref GameState) -> () = {
     var idx = 0;
     while (idx < gs.ducks.length()) {
         var duck = gs.ducks.at(idx);
-        drawDuckTexture()
+#        drawDuckTexture()
         idx += 1;
     }
 }
