@@ -3,8 +3,11 @@ import gameObjects.*;
 import grafika;
 import handler;
 
+extern ("C") fundecl time(_: cptr u8) -> i64;
+
 fun main() = {
-    grafika.randomSeed(grafika.raylib.GetTime() as u32);
+    var t_null: cptr u8;
+    grafika.randomSeed(time(t_null) as u32);
 
     var gs: GameState;
     gs.initiate();
