@@ -78,10 +78,9 @@ fun handleFrame(gs: ref GameState) -> () = {
 
     rectangle(playfield_start_x, playfield_start_y, playfield_width, playfield_height, DARKGREEN);
 
+    drawDucks(gs);
+
     drawTextCentered(f"MONEY: ${gs.getMoney()}".asSlice(), margin + button_size + button_gap_size / 2, margin + money_text_size / 2, money_text_size, YELLOW);
-
-
-    drawDuckTexture(0, 0, 200, YELLOW);
 
     if (gs.isMaxed()) {
         drawTextCentered(f"YOU WIN!!1!".asSlice(), margin + button_size + button_gap_size / 2, height - margin - money_text_size / 2, money_text_size, YELLOW);
@@ -116,7 +115,7 @@ fun drawDucks(gs: ref GameState) -> () = {
     var idx = 0;
     while (idx < gs.ducks.length()) {
         var duck = gs.ducks.at(idx);
-        drawDuckTexture(duck.getDrawingPosition(gs), gs.duck_size, duckColor(duck)));
+        drawDuckTexture(duck.getDrawingPosition(gs), gs.duck_size, duckColor(duck));
         idx += 1;
     }
 }
