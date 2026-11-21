@@ -129,4 +129,33 @@ class Duck {
         ).value;
         return (vec2.x as f32, vec2.y as f32);
     }
+
+    fun setSpeed(gs: ref GameState, screen_speed: (f64, f64)) -> () = {
+        let new_vec = start.sizeToPixels(
+            &gs.sim_state.game_session,
+            gra.Vec2(screen_speed._1 as f32, screen_speed._2 as f32)
+        ).value;
+
+        gra.setLinearVelocity(
+            gs.sim_state.game_session.world,
+            body_number,
+            new_vec
+        );
+
+    }
+
+    fun setPosition(gs: ref GameState, screen_position: (f32, f32)) = {
+        
+        let new_pos = start.sizeToPixels(
+            &gs.sim_state.game_session,
+            gra.Vec2(screen_position._1 as f32, screen_position._2 as f32)
+        ).value;
+
+        gra.setTransform(
+            gs.sim_state.game_session.world,
+            body_number,
+            new_pos,
+            gra.Rot(1.0, 0.0)
+        );
+    }
 }

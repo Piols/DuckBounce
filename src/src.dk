@@ -6,7 +6,9 @@ import handler;
 fun main() = {
     var gs: GameState;
     gs.initiate();
+
     gs.initializeDucks();
+    gs.ducks.at(0).setSpeed(&gs, (0.0, 1.0));
 
     handler.windowLoop(&gs);
     return 0;
