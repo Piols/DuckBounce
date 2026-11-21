@@ -9,7 +9,14 @@ fun main() = {
 
     gs.initializeDucks();
 
-    gs.ducks.at(1).setPosition(&gs, (340.0, 150.0));
+    gs.ducks.at(1).setPosition(
+        &gs,
+        (
+            846 as f32,
+            0 as f32,
+        )
+    );
+
     gs.ducks.at(0).setSpeed(&gs, (0.0, 100.0));
 
     handler.windowLoop(&gs);
