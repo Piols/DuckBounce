@@ -102,5 +102,5 @@ fun addDuck(gs: ref GameState, screen_position: (f32, f32), base_speed: i32, siz
     var speed_x = base_speed * r.randPlusMinus();
     var speed_y = base_speed * r.randPlusMinus();
     gs.ducks.at(gs.ducks.length() - 1).setSpeed(gs, (speed_x as f32, speed_y as f32));
-    gs.ducks.at(gs.ducks.length() - 1).upgradeSize(gs, size);
+    gs.ducks.at(gs.ducks.length() - 1).upgradeSize(gs);
 }
