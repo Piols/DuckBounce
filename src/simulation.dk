@@ -18,6 +18,7 @@ class SimState {
     global fun initSimulation() -> SimState = {
         var settings = start.GameSettings();
         settings.physics.gravity = Vec2(0.0, 0.0);
+        settings.physics.contactDampingRatio = 0.0 as f32;
 
         var game_result = start.openGame(settings);
         if (game_result.status != gra.OK) p.panic();
@@ -69,7 +70,12 @@ class SimState {
         settings.fixedRotation = true;
         settings.friction = 0.0;
 
-        var add_res: gra.PairResult = start.addBall(&game_session, Vec2(0.0, 0.0), (100.0 / 50.0 / 2.0) as f32, settings);
+        var add_res: gra.PairResult = start.addBall(
+            &game_session, 
+            Vec2(0.0, 0.0),
+            (100.0 / 50.0 / 2.0) as f32,
+            settings
+        );
         if (add_res.status != gra.OK) p.panic();
         return add_res.body.number;
     }
