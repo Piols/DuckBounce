@@ -12,7 +12,6 @@ fun main() = {
     var gs: GameState;
     gs.initiate();
 
-    gs.initializeDucks();
     gs.initializeWalls();
 
 

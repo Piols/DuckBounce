@@ -23,10 +23,11 @@ class GameState {
     upgrade_level: i32[number_of_upgrades];
     max_upgrade_level: i32[number_of_upgrades];
     upgrade_costs: List[i32][number_of_upgrades];
-    money: i64 = 1000;
+    upgrade_values: List[i32][number_of_upgrades];
+    money: i64 = 1;
 
-    duck_size: i32 = 200;
-    duck_speed: f64 = 100f64;
+    duck_size: i32 = 50;
+    duck_speed: i32 = 30;
 
     lake_size: i32;
 
@@ -38,18 +39,21 @@ class GameState {
     fun initiate() -> () = {
         max_upgrade_level = [4,4,4,4];
 
-        # Kaczki count.
-        upgrade_costs[UPGRADES.COUNT] = arrayToList[4]([1,2,3,4]);
-        upgrade_costs[UPGRADES.SPEED] = arrayToList[4]([10,20,30,40]);
-        upgrade_costs[UPGRADES.SIZE] = arrayToList[4]([10,20,30,40]);
+        upgrade_costs[UPGRADES.COUNT] = arrayToList[4]([1,5,20,50]);
+        upgrade_values[UPGRADES.COUNT] = arrayToList[4]([1,1,1,1]);
+
+        upgrade_costs[UPGRADES.SPEED] = arrayToList[4]([2,10,20,40]);
+        upgrade_values[UPGRADES.SPEED] = arrayToList[4]([40,50,60,70]);
+        
+        upgrade_costs[UPGRADES.SIZE] = arrayToList[4]([4,15,25,40]);
+        upgrade_values[UPGRADES.SIZE] = arrayToList[4]([65,80,100,120]);
+        
         upgrade_costs[UPGRADES.LAKE] = arrayToList[4]([10,20,30,40]);
-
-        text_handler.addText(f"TEST!!1!", 1f32, 500, 500, 0x00ffffffu32)
+        upgrade_values[UPGRADES.LAKE] = arrayToList[4]([100,150,225,300]);
+#        text_handler.addText(f"TEST!!1!", 1f32, 500, 500, 0x00ffffffu32)
     }
 
-    fun initializeDucks() -> () = {
-        self.addNewDuck();
-    }
+
 
     fun addNewDuck() -> () = {
         sim.addDuck(
@@ -96,12 +100,28 @@ class GameState {
             return false;
         }
         money -= upgrade_costs[idx].at(upgrade_level[idx]);
-        upgrade_level[idx] += 1;
         handleUpgrade(idx, upgrade_level[idx]);
+        upgrade_level[idx] += 1;
         return true;
     }
 
     fun handleUpgrade(idx: i64, level: i64) -> () = {
+        if (idx == UPGRADES.COUNT) {
+            addNewDuck();
+            return;
+        }
+        if (idx == UPGRADES.SPEED) {
+            var duck_idx = 0;
+            duck_speed = upgrade_values[idx].at(level);
+            while (duck_idx < ducks.length()) {
+                ducks.at(duck_idx).upgradeSpeed(self);
+                duck_idx += 1;
+            }
+            return;
+        }
+        if (idx == UPGRADES.SIZE) {
+            
+        }
         return;
     }
 
@@ -170,13 +190,13 @@ class GameState {
     fun screenLengthToPhysics(length: f64) -> f64 = {
         return length / 50.0;
     }
-
 }
 
 class Duck {
     body_number: gra.BodyNumber;
     shape_number: gra.ShapeNumber;
     is_wet: bool = false;
+    bounce_count: i32 = 0;
 
     fun getPhysicsPosition(gs: ref GameState) -> gra.Vec2 = {
         let body = gra.lookupBody(gs.sim_state.game_session.world, body_number);
@@ -214,14 +234,14 @@ class Duck {
         );
     }
 
-    fun upgradeSpeed(gs: ref GameState, new_screen_speed: i32) = {
+    fun upgradeSpeed(gs: ref GameState) = {
         let body = gra.lookupBody(gs.sim_state.game_session.world, body_number);
         let old_speed = body.value.linearVelocity;
 
         let sign_x = if old_speed.x >= 0.0 then 1.0 else -1.0;
         let sign_y = if old_speed.y >= 0.0 then 1.0 else -1.0;
 
-        self.setSpeed(gs, (sign_x * new_screen_speed as f64, sign_y * new_screen_speed as f64));
+        self.setSpeed(gs, (sign_x * gs.duck_speed as f64, sign_y * gs.duck_speed as f64));
     }
 
     fun upgradeSize(gs: ref GameState, new_screen_size: i32) = {

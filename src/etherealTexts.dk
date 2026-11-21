@@ -1,4 +1,4 @@
-const lifetime = 3f64;
+const lifetime = 1.5f64;
 const upwind = 50f32;
 const offset = 25i32;
 
