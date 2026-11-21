@@ -35,7 +35,7 @@ class SimState {
 
     fun addWall(from: Vec2, to: Vec2) -> () = {
         var settings = start.ObjectSettings();
-        # settings.dynamic = false;
+        settings.dynamic = false;
         
         var half_size = Vec2((to.x - from.x)/2.0, (to.y - from.y)/2.0);
         if (half_size.x <= 0.0 or half_size.y <= 0.0) {

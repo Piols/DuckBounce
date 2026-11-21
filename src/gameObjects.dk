@@ -46,8 +46,8 @@ class GameState {
 
     fun initializeWalls() -> () = {
         sim_state.addWall(
-            self.toWorld((0.0, 0.0)),
-            self.toWorld((846.0, -10.0))
+            self.toWorld((0.0, 10.0)),
+            self.toWorld((846.0, 0.0))
         );
         sim_state.addWall(self.toWorld((-10.0, 600.0)), self.toWorld((0.0, 0.0)));
 
