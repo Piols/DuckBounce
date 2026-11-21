@@ -41,7 +41,7 @@ fun drawDuckTexture(pos: (f32, f32), size: i32, rgba: u32) -> i32 = {
     if (index < 0i64) return (-index) as i32;
 
     var duck_rect = Rectangle(0f32, 0f32, 375f32, 375f32);
-    var target_rect = Rectangle(pos._1 + playfield_start_x as f32 + (size / 2) as f32 , pos._2 + playfield_start_y as f32 + (size / 2) as f32, size as f32, size as f32);
+    var target_rect = Rectangle(pos._1 + playfield_start_x as f32 - (size / 2) as f32 , pos._2 + playfield_start_y as f32 - (size / 2) as f32, size as f32, size as f32);
 
     raylib.DrawTexturePro(state.slots.at(index).texture, duck_rect, target_rect, Vector2(), 0f32, color(rgba));
     return OK;
