@@ -36,7 +36,7 @@ class SimState {
     fun addWall(from: Vec2, to: Vec2) -> () = {
         var settings = start.ObjectSettings();
         settings.dynamic = false;
-        settings.restitution = 0.0;
+        settings.restitution = 1.0;
         
         var half_size = Vec2((to.x - from.x)/2.0, (to.y - from.y)/2.0);
         var center = Vec2((to.x + from.x)/2.0, (to.y + from.y)/2.0);
@@ -65,7 +65,7 @@ class SimState {
 
     fun addBall() -> gra.BodyNumber = {
         var settings = start.ObjectSettings();
-        settings.restitution = 0.0;
+        settings.restitution = 1.0;
         var add_res: gra.PairResult = start.addBall(&game_session, Vec2(0.0, 0.0), (100.0 / 50.0 / 2.0) as f32, settings);
         if (add_res.status != gra.OK) p.panic();
         return add_res.body.number;
