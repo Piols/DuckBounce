@@ -12,7 +12,7 @@ fun handleFrame(gs: ref GameState) -> () = {
     frameBegin(BLACK);
     handleInput(gs);
     rectangle(0, 0, 1200, 800, SKYBLUE);
-    drawTextCentered(gs.getMoney().toString(), 600, 400, 200, BLACK);
+    drawTextCentered(gs.getMoney().toString().asSlice(), 600, 400, 200, BLACK);
     frameEnd();
     return;
 }
@@ -21,11 +21,12 @@ var keys = [KEY_ONE, KEY_TWO, KEY_THREE, KEY_FOUR];
 var pressed : bool[4];
 
 fun handleInput(gs: ref GameState) -> () = {
-    inputPoll(&input);
-    for (i in 0..4) {
-        if (not pressed[i] and raylib.isKeyPressed(keys[i])) {
+    var i = 0;
+    while (i < 4) {
+        if (not pressed[i] and raylib.IsKeyDown(keys[i])) {
             gs.tryUpgrade(i);
         }
-        pressed[i] = raylib.isKeyPressed(keys[i]);
+        pressed[i] = raylib.IsKeyDown(keys[i]);
+        i += 1;
     }
 }
