@@ -1,0 +1,16 @@
+import grafika.*;
+
+# Draws text [centered] at x, y.
+fun drawTextCentered(text: str, x: i32, y: i32, size: i32, rgba: u32) -> i32 = {
+    var cstr = cString(text);
+    var text_width = raylib.MeasureText(pointerOf(&cstr), size);
+    return textDefault(text, x - (text_width / 2), y - (size / 2), size, rgba);
+}
+
+fun handleFrame() -> () = {
+    frameBegin(grafika.BLACK);
+    rectangle(0, 0, 1200, 800, grafika.SKYBLUE);
+    drawTextCentered("TEST DLUGI TEKST", 600, 400, 200, grafika.BLACK);
+    frameEnd();
+    return;
+}

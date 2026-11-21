@@ -4,4 +4,7 @@ metadata:
 dependencies:
   grafika:
     source:
-      path: '~/duckling-biblioteki/grafika'   
+      path: '~/duckling-biblioteki/grafika'
+  # fizyka:
+  #   source:
+  #     path: '~/duckling-biblioteki/fizyka'

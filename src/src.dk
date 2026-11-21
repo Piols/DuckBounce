@@ -1,9 +1,9 @@
 import core.builtins.*;
 import grafika;
+import gfx;
 
 fun main() = {
-    if (grafika.windowOpen(1000, 800, "DuckBounce")
-    != grafika.OK) return 1;
+    if (grafika.windowOpen(1200, 800, "DuckBounce") != grafika.OK) return 1;
     grafika.setTargetFps(60);
     var input = grafika.InputState();
 
@@ -13,8 +13,7 @@ fun main() = {
         grafika.inputPoll(&input);
         let dt = grafika.frameTime();
 
-        
-
+        gfx.handleFrame();
     }
     grafika.windowClose();
     return 0;
