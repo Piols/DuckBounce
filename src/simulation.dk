@@ -72,10 +72,10 @@ class SimState {
         settings.fixedRotation = true;
         settings.friction = 0.0;
 
-        var add_res: gra.PairResult = start.addBall(
+        var add_res: gra.PairResult = start.addBox(
             &game_session, 
             Vec2(0.0, 0.0),
-            (100.0 / 50.0 / 2.0) as f32,
+            Vec2((100.0 / 50.0 / 2.0) as f32, (100.0 / 50.0 / 2.0) as f32),
             settings
         );
         if (add_res.status != gra.OK) p.panic();
