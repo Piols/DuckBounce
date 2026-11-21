@@ -115,4 +115,16 @@ class GameState {
 class Duck {
     body_number: gra.BodyNumber;
     is_wet: bool = false;
+
+    fun getPhysicsPosition(gs: ref GameState) -> gra.Vec2 = {
+        let body = gra.lookupBody(&gs.sim_state.game_session, body_number);
+        return body.value.transform.p;
+    }
+
+    fun getDrawingPosition(gs: ref GameState) -> (f32, f32) = {
+        return start.toScreen(
+            &gs.sim_state.game_session,
+            self.getPhysicsPosition(gs)
+        ).value;
+    }
 }
