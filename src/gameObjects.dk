@@ -30,6 +30,18 @@ class GameState {
         upgrade_costs[UPGRADES.LAKE] = arrayToList[4]([10,20,30,40]);
     }
 
+    fun initializeDucks() -> () = {
+        ducks.push(Duck(
+            pos = k.Vec2(0f32, 0f32),
+            direction = k.Vec2(1f32, 0f32)
+        ));
+
+        ducks.push(Duck(
+            pos = k.Vec2(100f32, 100f32),
+            direction = k.Vec2(1f32, 0f32)
+        ));
+    }
+
     fun tryUpgrade(idx: i64) -> bool = {
         if (idx >= number_of_upgrades) {
             return false;
@@ -77,4 +89,5 @@ class GameState {
 
 class Duck {
     pos: k.Vec2;
+    direction: k.Vec2;
 }

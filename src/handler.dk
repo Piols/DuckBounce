@@ -1,5 +1,6 @@
 import grafika.*;
 import src.gameObjects.*;
+import src.simulation as sim;
 
 # Draws text [centered] at x, y.
 fun drawTextCentered(text: str, x: i32, y: i32, size: i32, rgba: u32) -> i32 = {
@@ -42,6 +43,10 @@ fun drawButton(gs: ref GameState, idx: i32, x: i32, y: i32) -> () = {
 fun handleFrame(gs: ref GameState) -> () = {
     frameBegin(BLACK);
     handleInput(gs);
+
+    # see where to call it:
+    sim.handleSimulation(gs);
+
     rectangle(0, 0, width, height, BROWN);
     rectangle(playfield_start_x, playfield_start_y, playfield_width, playfield_height, DARKGREEN);
 
