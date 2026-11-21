@@ -3,6 +3,7 @@ import fizyka.kola as k;
 import fizyka.gra;
 import src.simulation as sim;
 import fizyka.start as start;
+import core.panicking as p;
 
 const number_of_upgrades = 4;
 
@@ -44,7 +45,15 @@ class GameState {
     }
 
     fun initializeWalls() -> () = {
-        sim_state.addWall((0.0, -10.0), (846.0, 0.0));
+        sim_state.addWall(
+            self.toWorld((0.0, 0.0)),
+            self.toWorld((846.0, -10.0))
+        );
+        sim_state.addWall(self.toWorld((-10.0, 600.0)), self.toWorld((0.0, 0.0)));
+
+        # sim_state.addWall(self.toWorld((0.0, 600.0)), self.toWorld((846.0, 610.0)));
+        # sim_state.addWall(self.toWorld((846.0, 0.0)), self.toWorld((846.0+10.0, 600.0)));
+        
     }
 
     fun tryUpgrade(idx: i64) -> bool = {
@@ -116,6 +125,19 @@ class GameState {
         return res;
     }
 
+    fun toWorld(a: (f64, f64)) -> gra.Vec2 = {
+        var res = start.toWorld(
+            &self.sim_state.game_session,
+            gra.Vec2(a._1 as f32, a._2 as f32)
+        );
+
+        if (res.status != gra.OK) {
+            print("Bad to World!\n");
+            p.panic();
+        }
+        return res.value;
+    }
+
 }
 
 class Duck {
@@ -146,10 +168,9 @@ class Duck {
 
     fun setPosition(gs: ref GameState, screen_position: (f32, f32)) = {
         
-        let new_pos = start.toWorld(
-            &gs.sim_state.game_session,
-            gra.Vec2(screen_position._1 as f32, screen_position._2 as f32)
-        ).value;
+        let new_pos = gs.toWorld(
+            (screen_position._1, screen_position._2)
+        );
 
         gra.setTransform(
             gs.sim_state.game_session.world,
