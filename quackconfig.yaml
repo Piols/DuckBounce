@@ -5,6 +5,6 @@ dependencies:
   grafika:
     source:
       path: '~/duckling-biblioteki/grafika'
-  # fizyka:
-  #   source:
-  #     path: '~/duckling-biblioteki/fizyka'
+  fizyka:
+    source:
+      path: '~/duckling-biblioteki/fizyka'

@@ -1,4 +1,8 @@
-import src.GameState.*;
+import src.gameObject.*;
+
+import fizyka.start as start;
+import fizyka.gra as gra;
+import fizyka.kola.*;
 
 fun handleSimulation(gs: ref GameState) = {
 
