@@ -17,14 +17,17 @@ class GameState {
     upgrade_level: i32[number_of_upgrades];
     max_upgrade_level: i32[number_of_upgrades];
     upgrade_costs: List[i32][number_of_upgrades];
-    money: i64 = 100;
+    money: i64 = 1000;
 
-    duck_size: i64;
+    duck_size: i32;
     duck_speed: f64;
 
-    ducks: List[Duck];
+    lake_size: i32;
 
-    fun initiateUpgrades() -> () = {
+    ducks: List[Duck];
+    duck_texture: u64; 
+
+    fun initiate() -> () = {
         max_upgrade_level = [4,4,4,4];
 
         # Kaczki count.
@@ -81,8 +84,35 @@ class GameState {
         return max_upgrade_level[idx];
     }
 
+    fun getCurrValue(idx: i32) -> i32 = {
+        if (idx == UPGRADES.COUNT) {
+            return ducks.length() as i32;
+        }
+        if (idx == UPGRADES.SPEED) {
+            return duck_speed as i32;
+        }
+        if (idx == UPGRADES.SIZE) {
+            return duck_size;
+        }
+        if (idx == UPGRADES.LAKE) {
+            return lake_size;
+        }
+        return -1;
+    }
+
+    fun isMaxed() -> bool = {
+        var res = true;
+        var idx = 0;
+        while (idx < 4) {
+            res = res and (upgrade_level[idx] == max_upgrade_level[idx]);
+            idx += 1;
+        }
+        return res;
+    }
+
 }
 
 class Duck {
     body_number: gra.BodyNumber;
+    is_wet: bool = false;
 }
