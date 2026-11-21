@@ -1,19 +1,19 @@
 import core.builtins.*;
+import src.gameObjects.*;
 import grafika;
-import gfx;
+import handler;
 
 fun main() = {
+    var gs: GameState;
+    gs.initiateUpgrades();
+
     if (grafika.windowOpen(1200, 800, "DuckBounce") != grafika.OK) return 1;
     grafika.setTargetFps(60);
     var input = grafika.InputState();
 
     while (not input.closeRequested
            and not grafika.keyPressed(grafika.KEY_ESCAPE)) {
-
-        grafika.inputPoll(&input);
-        let dt = grafika.frameTime();
-
-        gfx.handleFrame();
+        handler.handleFrame(gs);
     }
     grafika.windowClose();
     return 0;

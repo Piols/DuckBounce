@@ -1,0 +1,74 @@
+let number_of_upgrades = 4;
+
+class GameState {
+    upgrade_level: i64[number_of_upgrades];
+    max_upgrade_level: i64[number_of_upgrades];
+    upgrade_costs: List[i64][number_of_upgrades];
+    money: i64 = 200;
+
+    fun initiateUpgrades() -> () = {
+        max_upgrade_level = [4,4,4,4];
+
+        var list: List[i64];
+
+        # Kaczki count.
+        list.push(1);
+        list.push(2);
+        list.push(3);
+        list.push(4);
+        upgrade_costs[0] = copy list;
+        list.clear();
+        
+        # Kaczki speed.
+        list.push(1);
+        list.push(2);
+        list.push(3);
+        list.push(4);
+        upgrade_costs[1] = copy list;
+        list.clear();
+
+        # Kaczki size.
+        list.push(1);
+        list.push(2);
+        list.push(3);
+        list.push(4);
+        upgrade_costs[2] = copy list;
+        list.clear();
+
+        # Lake size.
+        list.push(1);
+        list.push(2);
+        list.push(3);
+        list.push(4);
+        upgrade_costs[3] = copy list;
+    }
+
+    fun tryUpgrade(idx: i64) -> bool = {
+        if (idx >= number_of_upgrades) {
+            return false;
+        }
+        if (upgrade_level[idx] == max_upgrade_level[idx]) {
+            return false;
+        }
+        if (upgrade_costs[idx].at(upgrade_level[idx] > money) {
+            return false;
+        }
+        money -= upgrade_costs[idx].at(upgrade_level[idx]);
+        upgrade_level[idx] += 1;
+        handleUpgrade(idx, upgrade_level[idx]);
+        return true;
+    }
+
+    fun handleUpgrade(idx: i64, level: i64) -> () = {
+        return;
+    }
+
+    fun getMoney() -> i64 = {
+        return money;
+    }
+
+}
+
+# class Duck {
+
+# }
