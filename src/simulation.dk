@@ -59,8 +59,12 @@ fun handleSimulation(gs: ref GameState) = {
     var i = 0;
     while (i < gs.ducks.length()) {
         var duck_r = gs.ducks.at(i);
+
+        let screen_position = start.toScreen(&gs.sim_state.game_session, duck_r.pos).value;
+        let x = screen_position.x as i32;
+        let y = screen_position.y as i32;
         
-        rectangle(duck_r.pos.x as i32, duck_r.pos.y as i32, 1200, 800, SKYBLUE);
+        rectangle(x, y, 40, 40, SKYBLUE);
     
         i += 1;
     }

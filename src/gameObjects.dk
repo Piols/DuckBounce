@@ -1,5 +1,6 @@
 import src.array_to_list.*;
 import fizyka.kola as k;
+import src.simulation as sim;
 
 const number_of_upgrades = 4;
 
@@ -10,6 +11,8 @@ namespace UPGRADES {
     const LAKE = 3;
 }
 class GameState {
+    sim_state: sim.SimState = sim.SimState.initSimulation();
+
     upgrade_level: i32[number_of_upgrades];
     max_upgrade_level: i32[number_of_upgrades];
     upgrade_costs: List[i32][number_of_upgrades];
@@ -39,7 +42,7 @@ class GameState {
         ));
 
         ducks.push(Duck(
-            pos = k.Vec2(100f32, 100f32),
+            pos = k.Vec2(10f32, 10f32),
             direction = k.Vec2(1f32, 0f32)
         ));
     }

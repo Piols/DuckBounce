@@ -47,8 +47,6 @@ fun handleFrame(gs: ref GameState) -> () = {
     frameBegin(BLACK);
     handleInput(gs);
 
-    # see where to call it:
-    sim.handleSimulation(gs);
 
     rectangle(0, 0, width, height, BROWN);
     rectangle(playfield_start_x, playfield_start_y, playfield_width, playfield_height, DARKGREEN);
@@ -60,6 +58,9 @@ fun handleFrame(gs: ref GameState) -> () = {
     drawButton(gs, UPGRADES.SPEED, margin + button_gap_size + button_size, margin + button_height_offset);
     drawButton(gs, UPGRADES.SIZE, margin, margin + button_height_offset + button_gap_size + button_size);
     drawButton(gs, UPGRADES.LAKE, margin + button_gap_size + button_size, margin + button_height_offset + button_gap_size + button_size);
+
+    # see where to call it:
+    sim.handleSimulation(gs);
 
     frameEnd();
     return;

@@ -6,6 +6,7 @@ import handler;
 fun main() = {
     var gs: GameState;
     gs.initiateUpgrades();
+    gs.initializeDucks();
 
     if (grafika.windowOpen(1400, 800, "DuckBounce") != grafika.OK) return 1;
     grafika.setTargetFps(60);
