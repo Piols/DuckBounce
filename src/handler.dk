@@ -29,6 +29,7 @@ const button_text_size = 50;
 const button_text_offset_size = 5;
 const desc_text_size = 20;
 const money_text_size = 60;
+const et_text_size = 15;
 
 fun upgradeColor(gs: ref GameState, idx: i32) -> u32 = {
     return if gs.canUpgrade(idx) then WHITE else GRAY;
@@ -97,6 +98,19 @@ fun handleFrame(gs: ref GameState) -> () = {
     sim.handleSimulation(gs);
 
     drawDucks(gs);
+
+    var texts_to_draw = gs.text_handler.handleTexts(time());
+    
+    var text_idx = 0;
+    while (text_idx < texts_to_draw.length()) {
+        var tup = texts_to_draw.at(text_idx);
+        var text = copy tup._1;
+        var x = tup._2;
+        var y = tup._3;
+        var text_color = tup._4;
+        drawTextCentered(text.asSlice(), x, y, et_text_size, text_color);
+        text_idx += 1;
+    }
 
     frameEnd();
     return;

@@ -1,0 +1,36 @@
+const lifetime = 3f64;
+const upwind = 50f32;
+const offset = 25i32;
+
+class EtherealText {
+    text: String;
+    start: f64;
+    x: i32;
+    y: i32;
+    color: u32;
+}
+
+class TextHandler {
+    texts: List[EtherealText];
+
+    fun addText(text: String, time: f64, x: i32, y: i32, color: u32) -> () = {
+        texts.push(EtherealText(move text, time, x, y - offset, color))
+    }
+
+    fun handleTexts(time: f64) -> List[(String, i32, i32, u32)] = {
+        var new_texts: List[EtherealText];
+        var res: List[(String, i32, i32, u32)];
+        var text_idx = 0;
+        while (text_idx < texts.length()) {
+            var et = texts.at(text_idx);
+            if (et.start + lifetime <= time) {
+                continue;
+            }
+            res.push((copy et.text, et.x, et.y - (((time - et.start) / lifetime) * upwind) as i32, et.color));
+            new_texts.push(copy et);
+            text_idx += 1;
+        }
+        texts = move new_texts;
+        return res;
+    }
+}

@@ -4,6 +4,7 @@ import fizyka.gra;
 import src.simulation as sim;
 import fizyka.start as start;
 import core.panicking as p;
+import src.etherealTexts.*;
 
 const number_of_upgrades = 4;
 
@@ -29,6 +30,8 @@ class GameState {
     ducks: List[Duck];
     duck_texture: u64; 
 
+    text_handler: TextHandler;
+
     fun initiate() -> () = {
         max_upgrade_level = [4,4,4,4];
 
@@ -37,6 +40,8 @@ class GameState {
         upgrade_costs[UPGRADES.SPEED] = arrayToList[4]([10,20,30,40]);
         upgrade_costs[UPGRADES.SIZE] = arrayToList[4]([10,20,30,40]);
         upgrade_costs[UPGRADES.LAKE] = arrayToList[4]([10,20,30,40]);
+
+        text_handler.addText(f"TEST!!1!", 1f32, 500, 500, 0x00ffffffu32)
     }
 
     fun initializeDucks() -> () = {

@@ -23,6 +23,8 @@ class SimState {
         var game_result = start.openGame(settings);
         if (game_result.status != gra.OK) p.panic();
 
+        gra.setRestitutionThreshold(game_result.session.world, 0 as f32);
+
         var empty_list: List[gra.BodyNumber];
         return SimState(
             game_session = game_result.session,
@@ -37,8 +39,8 @@ class SimState {
     fun addWall(from: Vec2, to: Vec2) -> () = {
         var settings = start.ObjectSettings();
         settings.dynamic = false;
-        settings.restitution = 1.0;
-        
+        settings.restitution = 1.0 as f32;
+        settings.friction = 0.0;
         var half_size = Vec2((to.x - from.x)/2.0, (to.y - from.y)/2.0);
         var center = Vec2((to.x + from.x)/2.0, (to.y + from.y)/2.0);
 
