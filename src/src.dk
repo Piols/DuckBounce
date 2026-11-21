@@ -5,18 +5,9 @@ import handler;
 
 fun main() = {
     var gs: GameState;
-    gs.initiateUpgrades();
+    gs.initiate();
     gs.initializeDucks();
 
-    if (grafika.windowOpen(1400, 800, "DuckBounce") != grafika.OK) return 1;
-    grafika.setTargetFps(60);
-    var input = grafika.InputState();
-
-    while (not input.closeRequested
-           and not grafika.keyPressed(grafika.KEY_ESCAPE)) {
-        grafika.inputPoll(&input);
-        handler.handleFrame(&gs);
-    }
-    grafika.windowClose();
+    handler.windowLoop(&gs);
     return 0;
 }

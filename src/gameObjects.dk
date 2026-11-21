@@ -16,7 +16,7 @@ class GameState {
     upgrade_level: i32[number_of_upgrades];
     max_upgrade_level: i32[number_of_upgrades];
     upgrade_costs: List[i32][number_of_upgrades];
-    money: i64 = 100;
+    money: i64 = 1000;
 
     duck_size: i32;
     duck_speed: f64;
@@ -24,8 +24,9 @@ class GameState {
     lake_size: i32;
 
     ducks: List[Duck];
+    duck_texture: u64; 
 
-    fun initiateUpgrades() -> () = {
+    fun initiate() -> () = {
         max_upgrade_level = [4,4,4,4];
 
         # Kaczki count.
@@ -121,4 +122,6 @@ class GameState {
 class Duck {
     pos: k.Vec2;
     direction: k.Vec2;
+
+    is_wet: bool = false;
 }

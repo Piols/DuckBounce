@@ -34,24 +34,51 @@ fun upgradeColor(gs: ref GameState, idx: i32) -> u32 = {
     return if gs.canUpgrade(idx) then WHITE else GRAY;
 }
 
-let texts = ["Duck count: ", "Duck speed: ", "Duck size: ", "Lake size: "];
+var duck_texture: u64;
 
-fun drawButton(gs: ref GameState, idx: i32, x: i32, y: i32) -> () = {
-    rectangle(x, y, button_size, button_size, upgradeColor(gs, idx));
-    var bttxt = if gs.getCost(idx) == -1 then f"MAX" else f"${gs.getCost(idx)}";
-    drawTextCentered(bttxt.asSlice(), x + button_size / 2, y + button_size / 2, button_text_size, BLACK);
-    drawTextCentered(f"{texts[idx]}{gs.getCurrValue(idx)}".asSlice(), x + button_size / 2, y + button_size + button_text_offset_size + desc_text_size / 2, desc_text_size, YELLOW);
+fun drawDuckTexture(x: i32, y: i32, size: i32, rgba: u32) -> i32 = {
+    let index = resource(duck_texture, TEXTURE, 1i32);
+    if (index < 0i64) return (-index) as i32;
+
+    var duck_rect = Rectangle(0f32, 0f32, 375f32, 375f32);
+    var target_rect = Rectangle(x as f32, y as f32, size as f32, size as f32);
+
+    raylib::DrawTexturePro(state.slots.at(index).texture, duck_rect, target_rect, Vector2(), 0f32, color(rgba));
+    return OK;
+}
+
+fun windowLoop(gs: ref GameState) -> i32 = {
+    if (windowOpen(width, height, "DuckBounce") != OK) return 1;
+    var res = textureLoad("assets/duck.png");
+    #print(res._1);
+    duck_texture = res._2;
+    setTargetFps(120);
+    var input = InputState();
+
+    while (not input.closeRequested
+           and not keyPressed(KEY_ESCAPE)) {
+        inputPoll(&input);
+        handleInput(gs, &input);
+        handleFrame(gs);
+    }
+
+    cleanup();
+    return 0;
 }
 
 fun handleFrame(gs: ref GameState) -> () = {
-    frameBegin(BLACK);
-    handleInput(gs);
+    frameBegin(BROWN);
 
-
-    rectangle(0, 0, width, height, BROWN);
     rectangle(playfield_start_x, playfield_start_y, playfield_width, playfield_height, DARKGREEN);
 
     drawTextCentered(f"MONEY: ${gs.getMoney()}".asSlice(), margin + button_size + button_gap_size / 2, margin + money_text_size / 2, money_text_size, YELLOW);
+
+
+    drawDuck(0, 0, 200, YELLOW);
+
+    if (gs.isMaxed()) {
+        drawTextCentered(f"YOU WIN!!1!".asSlice(), margin + button_size + button_gap_size / 2, height - margin - money_text_size / 2, money_text_size, YELLOW);
+    }
 
     # Duck Count button.
     drawButton(gs, UPGRADES.COUNT, margin, margin + button_height_offset);
@@ -66,16 +93,35 @@ fun handleFrame(gs: ref GameState) -> () = {
     return;
 }
 
-var keys = [KEY_ONE, KEY_TWO, KEY_THREE, KEY_FOUR];
-var pressed : bool[4];
+let texts = ["Duck count: ", "Duck speed: ", "Duck size: ", "Lake size: "];
+fun drawButton(gs: ref GameState, idx: i32, x: i32, y: i32) -> () = {
+    rectangle(x, y, button_size, button_size, upgradeColor(gs, idx));
+    var bttxt = if gs.getCost(idx) == -1 then f"MAX" else f"${gs.getCost(idx)}";
+    drawTextCentered(bttxt.asSlice(), x + button_size / 2, y + button_size / 2, button_text_size, BLACK);
+    drawTextCentered(f"{texts[idx]}{gs.getCurrValue(idx)}".asSlice(), x + button_size / 2, y + button_size + button_text_offset_size + desc_text_size / 2, desc_text_size, YELLOW);
+}
 
-fun handleInput(gs: ref GameState) -> () = {
+fun duckColor(duck: ref Duck) -> u32 = {
+    if duck.is_wet then 0xb1fc03ffu32 else 0xf0fc03ffu32;
+}
+
+fun drawDucks(gs: ref GameState) -> () = {
+    var idx = 0;
+    while (idx < gs.ducks.length()) {
+        var duck = gs.ducks.at(idx);
+        drawDuckTexture()
+        idx += 1;
+    }
+}
+
+var keys = [KEY_ONE, KEY_TWO, KEY_THREE, KEY_FOUR];
+
+fun handleInput(gs: ref GameState, input: ref InputState) -> () = {
     var i = 0;
     while (i < 4) {
-        if (not pressed[i] and raylib.IsKeyDown(keys[i])) {
+        if (keyPressed(keys[i])) {
             gs.tryUpgrade(i);
         }
-        pressed[i] = raylib.IsKeyDown(keys[i]);
         i += 1;
     }
 }
