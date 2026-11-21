@@ -13,6 +13,7 @@ fun main() = {
 
     while (not input.closeRequested
            and not grafika.keyPressed(grafika.KEY_ESCAPE)) {
+        grafika.inputPoll(&input);
         handler.handleFrame(&gs);
     }
     grafika.windowClose();
