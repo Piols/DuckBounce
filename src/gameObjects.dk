@@ -21,10 +21,10 @@ class GameState {
     upgrade_level: i32[number_of_upgrades];
     max_upgrade_level: i32[number_of_upgrades];
     upgrade_costs: List[i32][number_of_upgrades];
-    money: i64 = 1000;
+    money: i64 = 1;
 
     duck_size: i32 = 100;
-    duck_speed: f64 = 10f64;
+    duck_speed: i32 = 10;
 
     lake_size: i32;
 
@@ -169,7 +169,7 @@ class GameState {
 class Duck {
     body_number: gra.BodyNumber;
     is_wet: bool = false;
-    bounce_count: u32 = 0;
+    bounce_count: i32 = 0;
 
     fun getPhysicsPosition(gs: ref GameState) -> gra.Vec2 = {
         let body = gra.lookupBody(gs.sim_state.game_session.world, body_number);

@@ -90,29 +90,31 @@ fun windowLoop(gs: ref GameState) -> i32 = {
 
 
 fun handleDuckDuckCollision(gs: ref GameState, duck_id: i32) -> () = {
-    gs.ducks[duck_id].bounce_count += 1;
-    var pos = gs.ducks[duck_id].getDrawingPosition(gs);
-    gs.text_handler.addText(f"Quack {2 ** gs.ducks[duck_id].bounce_count}x!", time(), pos._1 + playfield_start_x, pos._2 + playfield_start_y, YELLOW);
+    gs.ducks.at(duck_id).bounce_count += 1;
+    var pos = gs.ducks.at(duck_id).getDrawingPosition(gs);
+    gs.text_handler.addText(f"Quack {2 ** gs.ducks.at(duck_id).bounce_count}x!", time(), pos._1 as i32 + playfield_start_x, pos._2 as i32 + playfield_start_y, YELLOW);
 }
 
 fun handleDuckWallCollision(gs: ref GameState, duck_id: i32) -> () = {
     var res = 1;
-    if (gs.ducks[duck_id].duck_wet) {
+    if (gs.ducks.at(duck_id).is_wet) {
         res *= 3;
-        gs.ducks[duck_id].duck_wet = false;
+        gs.ducks.at(duck_id).is_wet = false;
     }
-    res *= 2 ** gs.ducks[duck_id].bounce_count;
-    gs.ducks[duck_id].bounce_count = 0;
+    res *= 2 ** gs.ducks.at(duck_id).bounce_count;
+    gs.ducks.at(duck_id).bounce_count = 0;
 
-    var pos = gs.ducks[duck_id].getDrawingPosition(gs);
-    gs.text_handler.addText(f"${res} bounce!", time(), pos._1 + playfield_start_x, pos._2 + playfield_start_y, WHITE);
+    var pos = gs.ducks.at(duck_id).getDrawingPosition(gs);
+    gs.text_handler.addText(f"${res} bounce!", time(), pos._1 as i32 + playfield_start_x, pos._2 as i32 + playfield_start_y, WHITE);
 }
 
 fun handleDuckLakeCollision(gs: ref GameState, duck_id: i32) -> () = {
-    if (gs.ducks[duck_id].is_wet) return;
-    gs.ducks[duck_id].is_wet = true;
+    if (gs.ducks.at(duck_id).is_wet) return;
+    gs.ducks.at(duck_id).is_wet = true;
 
-    gs.text_handler.addText(f"wet! (3x)", time(), pos._1 + playfield_start_x, pos._2 + playfield_start_y, BLUE);
+
+    var pos = gs.ducks.at(duck_id).getDrawingPosition(gs);
+    gs.text_handler.addText(f"wet! (3x)", time(), pos._1 as i32 + playfield_start_x, pos._2 as i32 + playfield_start_y, BLUE);
 }
 
 fun handleFrame(gs: ref GameState) -> () = {
