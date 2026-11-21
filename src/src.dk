@@ -1,7 +1,6 @@
 import core.builtins.*;
 import gameObjects.*;
 import grafika;
-import fizyka.start as start;
 import handler;
 
 fun main() = {
