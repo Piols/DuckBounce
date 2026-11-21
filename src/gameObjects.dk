@@ -55,15 +55,15 @@ class GameState {
             self.toWorld((0.0, 0.0))
         );
 
-        # sim_state.addWall(
-        #     self.toWorld((0.0, 610.0)),
-        #     self.toWorld((846.0, 600.0))
-        # );
+        sim_state.addWall(
+            self.toWorld((0.0, 650.0)),
+            self.toWorld((846.0, 600.0))
+        );
 
-        # sim_state.addWall(
-        #     self.toWorld((846.0, 600.0)),
-        #     self.toWorld((846.0+10.0, 0.0))
-        # );
+        sim_state.addWall(
+            self.toWorld((846.0, 600.0)),
+            self.toWorld((846.0+50.0, 0.0))
+        );
 
         
     }

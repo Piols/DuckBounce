@@ -39,6 +39,8 @@ class SimState {
         settings.restitution = 0.0;
         
         var half_size = Vec2((to.x - from.x)/2.0, (to.y - from.y)/2.0);
+        var center = Vec2((to.x + from.x)/2.0, (to.y + from.y)/2.0);
+
         if (half_size.x <= 0.0 or half_size.y <= 0.0) {
             print(f"{from} -> {to}\n");
             print(f"Invalid wall size! {half_size}\n");
@@ -47,7 +49,7 @@ class SimState {
         
         var add_res: gra.PairResult = start.addBox(
             &game_session,
-            from, 
+            center, 
             half_size,
             settings
         );
