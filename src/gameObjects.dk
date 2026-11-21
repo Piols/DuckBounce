@@ -2,6 +2,12 @@ import src.array_to_list.*;
 
 const number_of_upgrades = 4;
 
+namespace UPGRADES {
+    const COUNT = 0;
+    const SPEED = 1;
+    const SIZE = 2;
+    const LAKE = 3;
+}
 class GameState {
     upgrade_level: i32[number_of_upgrades];
     max_upgrade_level: i32[number_of_upgrades];
@@ -14,35 +20,13 @@ class GameState {
     ducks: List[Duck];
 
     fun initiateUpgrades() -> () = {
-        max_upgrade_level = [4,4,4,4]
+        max_upgrade_level = [4,4,4,4];
 
         # Kaczki count.
-        upgrade_costs[0] = arrayToList[4]([1, 2, 3, 4]);
-        
-        #...
-        var list: List[i32];
-        # Kaczki speed.
-        list.push(1);
-        list.push(2);
-        list.push(3);
-        list.push(4);
-        upgrade_costs[1] = copy list;
-        list.clear();
-
-        # Kaczki size.
-        list.push(1);
-        list.push(2);
-        list.push(3);
-        list.push(4);
-        upgrade_costs[2] = copy list;
-        list.clear();
-
-        # Lake size.
-        list.push(1);
-        list.push(2);
-        list.push(3);
-        list.push(4);
-        upgrade_costs[3] = copy list;
+        upgrade_costs[UPGRADES.COUNT] = arrayToList[4]([1,2,3,4]);
+        upgrade_costs[UPGRADES.SPEED] = arrayToList[4]([1,2,3,4]);
+        upgrade_costs[UPGRADES.SIZE] = arrayToList[4]([1,2,3,4]);
+        upgrade_costs[UPGRADES.LAKE] = arrayToList[4]([1,2,3,4]);
     }
 
     fun tryUpgrade(idx: i64) -> bool = {
