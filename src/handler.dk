@@ -88,10 +88,41 @@ fun windowLoop(gs: ref GameState) -> i32 = {
     return 0;
 }
 
+
+fun handleDuckDuckCollision(gs: ref GameState, duck_id: i32) -> () = {
+    gs.ducks[duck_id].bounce_count += 1;
+    var pos = gs.ducks[duck_id].getDrawingPosition(gs);
+    gs.text_handler.addText(f"Quack {2 ** gs.ducks[duck_id].bounce_count}x!", time(), pos._1 + playfield_start_x, pos._2 + playfield_start_y, YELLOW);
+}
+
+fun handleDuckWallCollision(gs: ref GameState, duck_id: i32) -> () = {
+    var res = 1;
+    if (gs.ducks[duck_id].duck_wet) {
+        res *= 3;
+        gs.ducks[duck_id].duck_wet = false;
+    }
+    res *= 2 ** gs.ducks[duck_id].bounce_count;
+    gs.ducks[duck_id].bounce_count = 0;
+
+    var pos = gs.ducks[duck_id].getDrawingPosition(gs);
+    gs.text_handler.addText(f"${res} bounce!", time(), pos._1 + playfield_start_x, pos._2 + playfield_start_y, WHITE);
+}
+
+fun handleDuckLakeCollision(gs: ref GameState, duck_id: i32) -> () = {
+    if (gs.ducks[duck_id].is_wet) return;
+    gs.ducks[duck_id].is_wet = true;
+
+    gs.text_handler.addText(f"wet! (3x)", time(), pos._1 + playfield_start_x, pos._2 + playfield_start_y, BLUE);
+}
+
 fun handleFrame(gs: ref GameState) -> () = {
     frameBegin(BROWN);
 
     rectangle(playfield_start_x, playfield_start_y, playfield_width, playfield_height, DARKGREEN);
+
+    var lake_x = playfield_start_x + playfield_width / 2 - gs.lake_size / 2;
+    var lake_y = playfield_start_y + playfield_height / 2 - gs.lake_size / 2;
+    rectangle(lake_x, lake_y, gs.lake_size, gs.lake_size, SKYBLUE);
 
     drawTextCentered(f"MONEY: ${gs.getMoney()}".asSlice(), margin + button_size + button_gap_size / 2, margin + money_text_size / 2, money_text_size, YELLOW);
 

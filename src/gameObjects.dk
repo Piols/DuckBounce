@@ -158,12 +158,12 @@ class GameState {
     fun screenLengthToPhysics(length: f64) -> f64 = {
         return length / 50.0;
     }
-
 }
 
 class Duck {
     body_number: gra.BodyNumber;
     is_wet: bool = false;
+    bounce_count: u32 = 0;
 
     fun getPhysicsPosition(gs: ref GameState) -> gra.Vec2 = {
         let body = gra.lookupBody(gs.sim_state.game_session.world, body_number);
