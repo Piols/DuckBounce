@@ -1,5 +1,6 @@
 import src.array_to_list.*;
 import fizyka.kola as k;
+import fizyka.gra;
 import src.simulation as sim;
 
 const number_of_upgrades = 4;
@@ -34,15 +35,7 @@ class GameState {
     }
 
     fun initializeDucks() -> () = {
-        ducks.push(Duck(
-            pos = k.Vec2(0f32, 0f32),
-            direction = k.Vec2(1f32, 0f32)
-        ));
-
-        ducks.push(Duck(
-            pos = k.Vec2(10f32, 10f32),
-            direction = k.Vec2(1f32, 0f32)
-        ));
+        sim.addDuck(self);
     }
 
     fun tryUpgrade(idx: i64) -> bool = {
@@ -91,6 +84,5 @@ class GameState {
 }
 
 class Duck {
-    pos: k.Vec2;
-    direction: k.Vec2;
+    body_number: gra.BodyNumber;
 }

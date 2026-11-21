@@ -1,6 +1,7 @@
 import core.builtins.*;
 import gameObjects.*;
 import grafika;
+import fizyka.start as start;
 import handler;
 
 fun main() = {
@@ -14,8 +15,15 @@ fun main() = {
 
     while (not input.closeRequested
            and not grafika.keyPressed(grafika.KEY_ESCAPE)) {
+
+        let physics_budget = start.queueTime(&gs.sim_state.game_session, (grafika.frameTime() * 1000000000.0) as i64);
+        
+        var krok = 0;
+        while (krok < physics_budget.steps) { start.tick(&gs.sim_state.game_session); krok += 1; }
+
         grafika.inputPoll(&input);
         handler.handleFrame(&gs);
+    
     }
     grafika.windowClose();
     return 0;

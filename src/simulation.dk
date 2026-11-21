@@ -46,12 +46,20 @@ class SimState {
 
     }
 
-
-
+    fun addBall() -> gra.BodyNumber = {
+        var settings = start.ObjectSettings();
+        var add_res: gra.PairResult = start.addBall(&game_session, Vec2(0.0, -0.5), 10 as f32, settings);
+        if (add_res.status != gra.OK) p.panic();
+        return add_res.body.number;
+    }
 
 }
 
 
+fun addDuck(gs: ref GameState) = {
+    let body_number = gs.sim_state.addBall();
+    gs.ducks.push(Duck(body_number));
+}
 
 fun handleSimulation(gs: ref GameState) = {
 
