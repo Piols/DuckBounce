@@ -17,7 +17,7 @@ class SimState {
 
     global fun initSimulation() -> SimState = {
         var settings = start.GameSettings();
-        settings.physics.gravity = Vec2(0.0, -10.0);
+        settings.physics.gravity = Vec2(0.0, 0.0);
 
         var game_result = start.openGame(settings);
         if (game_result.status != gra.OK) p.panic();
