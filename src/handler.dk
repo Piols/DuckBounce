@@ -36,12 +36,12 @@ fun upgradeColor(gs: ref GameState, idx: i32) -> u32 = {
 
 var duck_texture: u64;
 
-fun drawDuckTexture(x: i32, y: i32, size: i32, rgba: u32) -> i32 = {
+fun drawDuckTexture(pos: (f32, f32), size: i32, rgba: u32) -> i32 = {
     let index = resource(duck_texture, TEXTURE, 1i32);
     if (index < 0i64) return (-index) as i32;
 
     var duck_rect = Rectangle(0f32, 0f32, 375f32, 375f32);
-    var target_rect = Rectangle(x as f32, y as f32, size as f32, size as f32);
+    var target_rect = Rectangle(pos._1, pos._2, size as f32, size as f32);
 
     raylib::DrawTexturePro(state.slots.at(index).texture, duck_rect, target_rect, Vector2(), 0f32, color(rgba));
     return OK;
@@ -116,7 +116,7 @@ fun drawDucks(gs: ref GameState) -> () = {
     var idx = 0;
     while (idx < gs.ducks.length()) {
         var duck = gs.ducks.at(idx);
-#        drawDuckTexture()
+        drawDuckTexture(duck.getDrawingPosition(gs), gs.duck_size, duckColor(duck)));
         idx += 1;
     }
 }
