@@ -24,6 +24,7 @@ class TextHandler {
         while (text_idx < texts.length()) {
             var et = texts.at(text_idx);
             if (et.start + lifetime <= time) {
+                text_idx += 1;
                 continue;
             }
             res.push((copy et.text, et.x, et.y - (((time - et.start) / lifetime) * upwind) as i32, et.color));
