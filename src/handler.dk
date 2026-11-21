@@ -26,5 +26,6 @@ fun handleInput(gs: GameState) -> () = {
         if (not pressed[i] and raylib.isKeyPressed(keys[i])) {
             gs.tryUpgrade(i);
         }
+        pressed[i] = raylib.isKeyPressed(keys[i]);
     }
 }
