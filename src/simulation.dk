@@ -103,7 +103,3 @@ fun addDuck(gs: ref GameState, screen_position: (f32, f32), base_speed: i32) = {
     var speed_y = base_speed * r.randPlusMinus();
     gs.ducks.at(gs.ducks.length() - 1).setSpeed(gs, (speed_x as f32, speed_y as f32));
 }
-
-fun handleSimulation(gs: ref GameState) = {
-
-}

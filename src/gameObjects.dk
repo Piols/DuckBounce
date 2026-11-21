@@ -52,6 +52,7 @@ class GameState {
             random.randomInt(0+200, 600-200) as f32 ),
             duck_speed as i32
         );
+
     }
 
     fun initializeWalls() -> () = {
@@ -204,5 +205,15 @@ class Duck {
             new_pos,
             gra.Rot(1.0, 0.0)
         );
+    }
+
+    fun upgradeSpeed(gs: ref GameState, new_screen_speed: i32) = {
+        let body = gra.lookupBody(gs.sim_state.game_session.world, body_number);
+        let old_speed = body.value.linearVelocity;
+
+        let sign_x = if old_speed.x >= 0.0 then 1.0 else -1.0;
+        let sign_y = if old_speed.y >= 0.0 then 1.0 else -1.0;
+
+        self.setSpeed(gs, (sign_x * new_screen_speed as f64, sign_y * new_screen_speed as f64));
     }
 }
