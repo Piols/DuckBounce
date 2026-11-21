@@ -67,7 +67,7 @@ class GameState {
     }
 
     fun canUpgrade(idx: i32) -> bool = {
-        return money >= upgrade_costs[idx].at(upgrade_level[idx]);
+        return upgrade_level[idx] < max_upgrade_level[idx] and money >= upgrade_costs[idx].at(upgrade_level[idx]);
     }
 
     fun getCurrLevel(idx: i32) -> i32 = {
