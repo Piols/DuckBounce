@@ -1,3 +1,5 @@
+import src.array_to_list.*;
+
 const number_of_upgrades = 4;
 
 class GameState {
@@ -7,18 +9,13 @@ class GameState {
     money: i64 = 200;
 
     fun initiateUpgrades() -> () = {
-        max_upgrade_level = [4,4,4,4];
-
-        var list: List[i32];
+        max_upgrade_level = [4,4,4,4]
 
         # Kaczki count.
-        list.push(1);
-        list.push(2);
-        list.push(3);
-        list.push(4);
-        upgrade_costs[0] = copy list;
-        list.clear();
+        upgrade_costs[0] = arrayToList[4]([1, 2, 3, 4]);
         
+        #...
+        var list: List[i32];
         # Kaczki speed.
         list.push(1);
         list.push(2);

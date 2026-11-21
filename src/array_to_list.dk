@@ -1,0 +1,10 @@
+template(size: i64)
+fun arrayToList(arr: i32[size]) -> List[i32] = {
+    var list: List[i32];
+    var i = 0;
+    while (i < size) {
+        list.push(arr[i]);
+        i+=1;
+    }
+    return list;
+}
