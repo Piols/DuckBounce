@@ -8,7 +8,9 @@ fun main() = {
     gs.initiate();
 
     gs.initializeDucks();
-    gs.ducks.at(0).setSpeed(&gs, (0.0, 1.0));
+
+    gs.ducks.at(1).setPosition(&gs, (340.0, 150.0));
+    gs.ducks.at(0).setSpeed(&gs, (0.0, 100.0));
 
     handler.windowLoop(&gs);
     return 0;

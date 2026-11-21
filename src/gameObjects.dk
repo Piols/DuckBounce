@@ -40,6 +40,7 @@ class GameState {
 
     fun initializeDucks() -> () = {
         sim.addDuck(self);
+        sim.addDuck(self);
     }
 
     fun tryUpgrade(idx: i64) -> bool = {
@@ -131,22 +132,17 @@ class Duck {
     }
 
     fun setSpeed(gs: ref GameState, screen_speed: (f64, f64)) -> () = {
-        let new_vec = start.sizeToPixels(
-            &gs.sim_state.game_session,
-            gra.Vec2(screen_speed._1 as f32, screen_speed._2 as f32)
-        ).value;
-
         gra.setLinearVelocity(
             gs.sim_state.game_session.world,
             body_number,
-            new_vec
+            gra.Vec2((screen_speed._1 / 50.0) as f32, (screen_speed._2 / 50.0) as f32)
         );
 
     }
 
     fun setPosition(gs: ref GameState, screen_position: (f32, f32)) = {
         
-        let new_pos = start.sizeToPixels(
+        let new_pos = start.toWorld(
             &gs.sim_state.game_session,
             gra.Vec2(screen_position._1 as f32, screen_position._2 as f32)
         ).value;
