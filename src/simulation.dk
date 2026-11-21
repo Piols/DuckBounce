@@ -73,7 +73,7 @@ class SimState {
         # print("added Wall!!\n");
     }
 
-    fun addBall() -> gra.BodyNumber = {
+    fun addBall() -> (gra.BodyNumber, gra.ShapeNumber) = {
         var settings = start.ObjectSettings();
         settings.restitution = 1.0;
         settings.fixedRotation = true;
@@ -88,18 +88,19 @@ class SimState {
         if (add_res.status != gra.OK) p.panic();
 
         gra.enableBodyContactEvents(game_session.world, add_res.body.number, true);
-        return add_res.body.number;
+        return (add_res.body.number, add_res.shape.number);
     }
 
 }
 
 
-fun addDuck(gs: ref GameState, screen_position: (f32, f32), base_speed: i32) = {
-    let body_number = gs.sim_state.addBall();
-    gs.ducks.push(Duck(body_number));
+fun addDuck(gs: ref GameState, screen_position: (f32, f32), base_speed: i32, size: i32) = {
+    let numbers = gs.sim_state.addBall();
+    gs.ducks.push(Duck(numbers._1, numbers._2));
     gs.ducks.at(gs.ducks.length() - 1).setPosition(gs, screen_position);
 
     var speed_x = base_speed * r.randPlusMinus();
     var speed_y = base_speed * r.randPlusMinus();
     gs.ducks.at(gs.ducks.length() - 1).setSpeed(gs, (speed_x as f32, speed_y as f32));
+    gs.ducks.at(gs.ducks.length() - 1).upgradeSize(gs, size);
 }

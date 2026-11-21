@@ -6,6 +6,8 @@ import fizyka.start as start;
 import core.panicking as p;
 import src.etherealTexts.*;
 import src.random;
+import fizyka.wielokaty as wielokaty;
+
 
 const number_of_upgrades = 4;
 
@@ -23,8 +25,8 @@ class GameState {
     upgrade_costs: List[i32][number_of_upgrades];
     money: i64 = 1000;
 
-    duck_size: i32 = 100;
-    duck_speed: f64 = 10f64;
+    duck_size: i32 = 200;
+    duck_speed: f64 = 100f64;
 
     lake_size: i32;
 
@@ -46,13 +48,17 @@ class GameState {
     }
 
     fun initializeDucks() -> () = {
+        self.addNewDuck();
+    }
+
+    fun addNewDuck() -> () = {
         sim.addDuck(
             self,
             (random.randomInt(0+200, 846-200) as f32,
             random.randomInt(0+200, 600-200) as f32 ),
-            duck_speed as i32
+            duck_speed as i32,
+            duck_size
         );
-
     }
 
     fun initializeWalls() -> () = {
@@ -169,6 +175,7 @@ class GameState {
 
 class Duck {
     body_number: gra.BodyNumber;
+    shape_number: gra.ShapeNumber;
     is_wet: bool = false;
 
     fun getPhysicsPosition(gs: ref GameState) -> gra.Vec2 = {
@@ -215,5 +222,13 @@ class Duck {
         let sign_y = if old_speed.y >= 0.0 then 1.0 else -1.0;
 
         self.setSpeed(gs, (sign_x * new_screen_speed as f64, sign_y * new_screen_speed as f64));
+    }
+
+    fun upgradeSize(gs: ref GameState, new_screen_size: i32) = {
+        var new_screen_size_f = new_screen_size as f32;
+        var nowy = gra.circleShape(0.0, 1.0);
+        nowy.shapeType = 3i32;               # 3 = wielokąt, jak w start.addBox
+        nowy.polygon = wielokaty.b2MakeBox(new_screen_size_f/50.0/2.0, new_screen_size_f/50.0/2.0);
+        gra.replaceGeometry(gs.sim_state.game_session.world, shape_number, nowy);
     }
 }
