@@ -118,7 +118,7 @@ class Duck {
     is_wet: bool = false;
 
     fun getPhysicsPosition(gs: ref GameState) -> gra.Vec2 = {
-        let body = gra.lookupBody(&gs.sim_state.game_session, body_number);
+        let body = gra.lookupBody(gs.sim_state.game_session.world, body_number);
         return body.value.transform.p;
     }
 
