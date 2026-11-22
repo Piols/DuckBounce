@@ -17,13 +17,32 @@ namespace CONTACT {
     const OTHER = 0;
     const DUCK_WALL = 1;
     const DUCK_DUCK = 2;
-    const DUCK_LAKE = 3;
+    # const DUCK_LAKE = 3;
 }
 class ContactInfo {
     kind: i32 = CONTACT.OTHER;
     # Duck indices in gs.ducks; for DUCK_WALL only duck_a is set.
     duck_a: i32 = -1;
     duck_b: i32 = -1;
+}
+
+fun classifyContact(gs: ref GameState, event: gra.ContactBegin) -> ContactInfo = {
+    let first = duckIndex(gs, event.shapeA);
+    let second = duckIndex(gs, event.shapeB);
+    if (first >= 0 and second >= 0) return ContactInfo(CONTACT.DUCK_DUCK, first, second);
+    if (first >= 0 and isWall(gs, event.shapeB)) return ContactInfo(CONTACT.DUCK_WALL, first, -1);
+    if (second >= 0 and isWall(gs, event.shapeA)) return ContactInfo(CONTACT.DUCK_WALL, second, -1);
+    return ContactInfo();
+}
+
+fun duckIndex(gs: ref GameState, shape: gra.ShapeNumber) -> i32 = {
+    let owner = gra.shapeBody(gs.sim_state.game_session.world, shape).number;
+    var idx = 0;
+    while (idx < gs.ducks.length()) {
+        if (sameBody(gs.ducks.at(idx).body_number, owner)) return idx as i32;
+        idx += 1;
+    }
+    return -1;
 }
 
 fun sameBody(a: gra.BodyNumber, b: gra.BodyNumber) -> bool = {
