@@ -24,7 +24,7 @@ class GameState {
     max_upgrade_level: i32[number_of_upgrades];
     upgrade_costs: List[i32][number_of_upgrades];
     upgrade_values: List[i32][number_of_upgrades];
-    money: i64 = 1;
+    money: i64 = 100;
 
     duck_size: i32 = 50;
     duck_speed: i32 = 30;
