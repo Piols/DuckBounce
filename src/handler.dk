@@ -25,7 +25,7 @@ const button_size = 127;
 const button_gap_size = 100;
 const button_height_offset = 100;
 
-const button_text_size = 50;
+const button_text_size = 40;
 const button_text_offset_size = 5;
 const desc_text_size = 25;
 const money_text_size = 60;
@@ -155,12 +155,13 @@ fun handleDuckLakeCollision(gs: ref GameState, duck_id: i32) -> () = {
 fun handleFrame(gs: ref GameState) -> () = {
     frameBegin(BROWN);
 
-    rectangle(playfield_start_x, playfield_start_y, playfield_width, playfield_height, DARKGREEN);
+    rectangle(playfield_start_x, playfield_start_y, playfield_width, playfield_height, if gs.lake_size >= 1000 then SKYBLUE else DARKGREEN);
 
     var lake_x = playfield_start_x + playfield_width / 2 - gs.lake_size / 2;
     var lake_y = playfield_start_y + playfield_height / 2 - gs.lake_size / 2;
-    rectangle(lake_x, lake_y, gs.lake_size, gs.lake_size, SKYBLUE);
-
+    if (gs.lake_size < 1000) {
+        rectangle(lake_x, lake_y, gs.lake_size, gs.lake_size, SKYBLUE);
+    }
     var duck_idx = 0;
     while (duck_idx < gs.ducks.length()) {
         var poz = gs.ducks.at(duck_idx).getDrawingPosition(gs);
