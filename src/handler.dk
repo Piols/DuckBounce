@@ -79,10 +79,23 @@ fun windowLoop(gs: ref GameState) -> i32 = {
                 var contact_info = sim.classifyContact(gs, events.begin.at(z));
 
                 if (contact_info.kind == sim.CONTACT.DUCK_DUCK) handleDuckDuckCollision(gs, contact_info.duck_a);
-                if (contact_info.kind == sim.CONTACT.DUCK_WALL) handleDuckWallCollision(gs, contact_info.duck_a);
+                if (contact_info.kind == sim.CONTACT.DUCK_WALL) {
+                    let hit = sim.wallHit(gs, contact_info.duck_a);
+                    if (hit == sim.WALL_HIT.WALL) handleDuckWallCollision(gs, contact_info.duck_a);
+                    if (hit == sim.WALL_HIT.CORNER) handleDuckCornerCollision(gs, contact_info.duck_a);
+                }
                 
 
                 z += 1;
+            }
+
+            # A duck that leaves a corner zone can score that corner again later.
+            let sensor_events = gra.copySensorEvents(gs.sim_state.game_session.world);
+            var s: i64 = 0;
+            while (s < sensor_events.endEvents.length()) {
+                let left_duck = sim.cornerDuck(gs, sensor_events.endEvents.at(s));
+                if (left_duck >= 0) gs.ducks.at(left_duck).in_corner = false;
+                s += 1;
             }
         }
 
