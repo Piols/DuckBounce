@@ -13,6 +13,19 @@ import src.handler as h;
 import grafika.*;
 
 
+namespace CONTACT {
+    const OTHER = 0;
+    const DUCK_WALL = 1;
+    const DUCK_DUCK = 2;
+    const DUCK_LAKE = 3;
+}
+class ContactInfo {
+    kind: i32 = CONTACT.OTHER;
+    # Duck indices in gs.ducks; for DUCK_WALL only duck_a is set.
+    duck_a: i32 = -1;
+    duck_b: i32 = -1;
+}
+
 fun sameBody(a: gra.BodyNumber, b: gra.BodyNumber) -> bool = {
     return a.slot == b.slot and equalKey(a.birthTicket, b.birthTicket);
 }
