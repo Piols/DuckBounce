@@ -17,7 +17,6 @@ namespace CONTACT {
     const OTHER = 0;
     const DUCK_WALL = 1;
     const DUCK_DUCK = 2;
-    # const DUCK_LAKE = 3;
 }
 class ContactInfo {
     kind: i32 = CONTACT.OTHER;
