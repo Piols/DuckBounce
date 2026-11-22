@@ -37,7 +37,7 @@ class GameState {
     text_handler: TextHandler;
 
     fun initiate() -> () = {
-        max_upgrade_level = [10,5,8,6];
+        max_upgrade_level = [10,5,10,6];
 
         upgrade_costs[UPGRADES.COUNT] = arrayToList[10]([1,4,8,16,40,75,150,250,500,1000]);
         upgrade_values[UPGRADES.COUNT] = arrayToList[10]([1,1,1,1,1,1,1,1,1,1]);
@@ -45,10 +45,10 @@ class GameState {
         upgrade_costs[UPGRADES.SPEED] = arrayToList[5]([2,6,18,54,162]);
         upgrade_values[UPGRADES.SPEED] = arrayToList[5]([60,70,80,90,100]);
         
-        upgrade_costs[UPGRADES.SIZE] = arrayToList[8]([3,5,8,13,21,34,55,89]);
-        upgrade_values[UPGRADES.SIZE] = arrayToList[8]([25,30,35,40,45,50,55,60]);
+        upgrade_costs[UPGRADES.SIZE] = arrayToList[10]([3,5,8,13,21,34,55,89,144,233]);
+        upgrade_values[UPGRADES.SIZE] = arrayToList[10]([25,30,35,40,45,50,55,60,65,70]);
         
-        upgrade_costs[UPGRADES.LAKE] = arrayToList[6]([10,25,50,100,250,10000]);
+        upgrade_costs[UPGRADES.LAKE] = arrayToList[6]([10,25,50,100,250,9999]);
         upgrade_values[UPGRADES.LAKE] = arrayToList[6]([100,150,225,300,375,550]);
 #        text_handler.addText(f"TEST!!1!", 1f32, 500, 500, 0x00ffffffu32)
     }
