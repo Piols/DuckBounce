@@ -37,10 +37,10 @@ class GameState {
     text_handler: TextHandler;
 
     fun initiate() -> () = {
-        max_upgrade_level = [4,4,4,4];
+        max_upgrade_level = [10,5,8,6];
 
-        upgrade_costs[UPGRADES.COUNT] = arrayToList[7]([1,4,10,20,50,125,300]);
-        upgrade_values[UPGRADES.COUNT] = arrayToList[7]([1,1,1,1,1,1,1,]);
+        upgrade_costs[UPGRADES.COUNT] = arrayToList[10]([1,4,8,16,40,75,150,250,500]);
+        upgrade_values[UPGRADES.COUNT] = arrayToList[10]([1,1,1,1,1,1,1,]);
 
         upgrade_costs[UPGRADES.SPEED] = arrayToList[5]([2,6,18,54,162]);
         upgrade_values[UPGRADES.SPEED] = arrayToList[5]([60,70,80,90,100]);

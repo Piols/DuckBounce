@@ -27,9 +27,9 @@ const button_height_offset = 100;
 
 const button_text_size = 50;
 const button_text_offset_size = 5;
-const desc_text_size = 20;
+const desc_text_size = 30;
 const money_text_size = 60;
-const et_text_size = 15;
+const et_text_size = 20;
 
 fun upgradeColor(gs: ref GameState, idx: i32) -> u32 = {
     return if gs.canUpgrade(idx) then WHITE else GRAY;
