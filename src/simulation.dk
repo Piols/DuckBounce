@@ -49,6 +49,12 @@ fun sameBody(a: gra.BodyNumber, b: gra.BodyNumber) -> bool = {
     return a.slot == b.slot and equalKey(a.birthTicket, b.birthTicket);
 }
 
+# Walls are the only static bodies with solid shapes (body type 0); ducks are dynamic (type 2).
+fun isWall(gs: ref GameState, shape: gra.ShapeNumber) -> bool = {
+    let owner = gra.shapeBody(gs.sim_state.game_session.world, shape).number;
+    return gra.lookupBody(gs.sim_state.game_session.world, owner).value.bodyType == 0i32;
+}
+
 class SimState {
     game_session: start.GameSession;
     
