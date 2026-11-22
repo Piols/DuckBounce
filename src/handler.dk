@@ -103,9 +103,24 @@ fun handleDuckWallCollision(gs: ref GameState, duck_id: i32) -> () = {
     }
     res *= 2 ** gs.ducks.at(duck_id).bounce_count;
     gs.ducks.at(duck_id).bounce_count = 0;
+    gs.money += res;
 
     var pos = gs.ducks.at(duck_id).getDrawingPosition(gs);
     gs.text_handler.addText(f"${res} bounce!", time(), pos._1 as i32 + playfield_start_x, pos._2 as i32 + playfield_start_y, WHITE);
+}
+
+fun handleDuckCornerCollision(gs: ref GameState, duck_id: i32) -> () = {
+    var res = 10;
+    if (gs.ducks.at(duck_id).is_wet) {
+        res *= 3;
+        gs.ducks.at(duck_id).is_wet = false;
+    }
+    res *= 2 ** gs.ducks.at(duck_id).bounce_count;
+    gs.ducks.at(duck_id).bounce_count = 0;
+    gs.money += res;
+
+    var pos = gs.ducks.at(duck_id).getDrawingPosition(gs);
+    gs.text_handler.addText(f"${res} C O R N E R!$", time(), pos._1 as i32 + playfield_start_x, pos._2 as i32 + playfield_start_y, 0xff1010ffu32);
 }
 
 fun handleDuckLakeCollision(gs: ref GameState, duck_id: i32) -> () = {
