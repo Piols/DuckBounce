@@ -148,8 +148,8 @@ fun handleFrame(gs: ref GameState) -> () = {
     var duck_idx = 0;
     while (duck_idx < gs.ducks.length()) {
         var poz = gs.ducks.at(duck_idx).getDrawingPosition(gs);
-        var poz_x = poz._1 as i32 + playfield_start_x - gs.duck_size / 2;
-        var poz_y = poz._2 as i32 + playfield_start_y - gs.duck_size / 2;
+        var poz_x = poz._1 as i32 + playfield_start_x;
+        var poz_y = poz._2 as i32 + playfield_start_y;
 #        print(f"poz_x: {poz_x}, poz_y: {poz_y}, lake_x: {lake_x}, lake_y: {lake_y}, lake_size: {gs.lake_size}\n");
         if ((lake_x <= poz_x < lake_x + gs.lake_size) and (lake_y <= poz_y < lake_y + gs.lake_size)) {
            handleDuckLakeCollision(gs, duck_idx);

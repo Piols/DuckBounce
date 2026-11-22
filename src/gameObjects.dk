@@ -26,8 +26,8 @@ class GameState {
     upgrade_values: List[i32][number_of_upgrades];
     money: i64 = 100;
 
-    duck_size: i32 = 50;
-    duck_speed: i32 = 30;
+    duck_size: i32 = 20;
+    duck_speed: i32 = 50;
 
     lake_size: i32;
 
@@ -39,17 +39,17 @@ class GameState {
     fun initiate() -> () = {
         max_upgrade_level = [4,4,4,4];
 
-        upgrade_costs[UPGRADES.COUNT] = arrayToList[4]([1,5,10,20]);
-        upgrade_values[UPGRADES.COUNT] = arrayToList[4]([1,1,1,1]);
+        upgrade_costs[UPGRADES.COUNT] = arrayToList[7]([1,4,10,20,50,125,300]);
+        upgrade_values[UPGRADES.COUNT] = arrayToList[7]([1,1,1,1,1,1,1,]);
 
-        upgrade_costs[UPGRADES.SPEED] = arrayToList[4]([2,5,8,14]);
-        upgrade_values[UPGRADES.SPEED] = arrayToList[4]([40,50,60,70]);
+        upgrade_costs[UPGRADES.SPEED] = arrayToList[5]([2,6,18,54,162]);
+        upgrade_values[UPGRADES.SPEED] = arrayToList[5]([60,70,80,90,100]);
         
-        upgrade_costs[UPGRADES.SIZE] = arrayToList[4]([4,8,12,16]);
-        upgrade_values[UPGRADES.SIZE] = arrayToList[4]([65,80,100,120]);
+        upgrade_costs[UPGRADES.SIZE] = arrayToList[8]([3,5,8,13,21,34,55,89]);
+        upgrade_values[UPGRADES.SIZE] = arrayToList[8]([25,30,35,40,45,50,55,60]);
         
-        upgrade_costs[UPGRADES.LAKE] = arrayToList[4]([10,6,3,1]);
-        upgrade_values[UPGRADES.LAKE] = arrayToList[4]([100,150,225,300]);
+        upgrade_costs[UPGRADES.LAKE] = arrayToList[6]([10,25,50,100,250,10000]);
+        upgrade_values[UPGRADES.LAKE] = arrayToList[6]([100,150,225,300,375,550]);
 #        text_handler.addText(f"TEST!!1!", 1f32, 500, 500, 0x00ffffffu32)
     }
 
