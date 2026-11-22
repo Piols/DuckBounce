@@ -86,7 +86,12 @@ class GameState {
             self.toWorld((846.0+50.0, 0.0))
         );
 
-        
+        # Corner zones: small squares inside the playfield, touching both walls.
+        let c = sim.corner_size_px;
+        sim_state.addCornerSensor(self.toWorld((0.0, c)), self.toWorld((c, 0.0)));
+        sim_state.addCornerSensor(self.toWorld((846.0 - c, c)), self.toWorld((846.0, 0.0)));
+        sim_state.addCornerSensor(self.toWorld((0.0, 600.0)), self.toWorld((c, 600.0 - c)));
+        sim_state.addCornerSensor(self.toWorld((846.0 - c, 600.0)), self.toWorld((846.0, 600.0 - c)));
     }
 
     fun tryUpgrade(idx: i64) -> bool = {
@@ -207,6 +212,8 @@ class Duck {
     shape_number: gra.ShapeNumber;
     is_wet: bool = false;
     bounce_count: i32 = 0;
+    # Already paid for the corner it is in now (both walls of a corner report a contact).
+    in_corner: bool = false;
 
     fun getPhysicsPosition(gs: ref GameState) -> gra.Vec2 = {
         let body = gra.lookupBody(gs.sim_state.game_session.world, body_number);
