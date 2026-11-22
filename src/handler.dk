@@ -120,7 +120,7 @@ fun handleDuckCornerCollision(gs: ref GameState, duck_id: i32) -> () = {
     gs.money += res;
 
     var pos = gs.ducks.at(duck_id).getDrawingPosition(gs);
-    gs.text_handler.addText(f"${res} C O R N E R!$", time(), pos._1 as i32 + playfield_start_x, pos._2 as i32 + playfield_start_y, 0xff1010ffu32);
+    gs.text_handler.addText(f"${res} C O R N E R! 10x", time(), pos._1 as i32 + playfield_start_x, pos._2 as i32 + playfield_start_y, 0xff1010ffu32);
 }
 
 fun handleDuckLakeCollision(gs: ref GameState, duck_id: i32) -> () = {
@@ -140,6 +140,17 @@ fun handleFrame(gs: ref GameState) -> () = {
     var lake_x = playfield_start_x + playfield_width / 2 - gs.lake_size / 2;
     var lake_y = playfield_start_y + playfield_height / 2 - gs.lake_size / 2;
     rectangle(lake_x, lake_y, gs.lake_size, gs.lake_size, SKYBLUE);
+
+    var duck_idx = 0;
+    while (duck_idx < gs.ducks.length()) {
+        var poz = gs.ducks.at(duck_idx).getDrawingPosition(gs);
+        var poz_x = poz._1 as i32 + playfield_width;
+        var poz_y = poz._2 as i32 + playfield_height;
+        if (lake_x <= poz_x < lake_x + gs.lake_size and lake_y <= poz_y < lake_y + gs.lake_size) {
+            handleDuckLakeCollision(gs, duck_idx);
+        }
+        duck_idx += 1;
+    }
 
     drawTextCentered(f"MONEY: ${gs.getMoney()}".asSlice(), margin + button_size + button_gap_size / 2, margin + money_text_size / 2, money_text_size, YELLOW);
 
