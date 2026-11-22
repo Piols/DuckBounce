@@ -78,7 +78,10 @@ fun windowLoop(gs: ref GameState) -> i32 = {
             while (z < events.begin.length()) {
                 var contact_info = sim.classifyContact(gs, events.begin.at(z));
 
-                if (contact_info.kind == sim.CONTACT.DUCK_DUCK) handleDuckDuckCollision(gs, contact_info.duck_a);
+                if (contact_info.kind == sim.CONTACT.DUCK_DUCK) {
+                    handleDuckDuckCollision(gs, contact_info.duck_a);
+                    handleDuckDuckCollision(gs, contact_info.duck_b);
+                } 
                 if (contact_info.kind == sim.CONTACT.DUCK_WALL) {
                     let hit = sim.wallHit(gs, contact_info.duck_a);
                     if (hit == sim.WALL_HIT.WALL) handleDuckWallCollision(gs, contact_info.duck_a);
