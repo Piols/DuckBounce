@@ -129,9 +129,9 @@ fun handleDuckCornerCollision(gs: ref GameState, duck_id: i32) -> () = {
 }
 
 fun handleDuckLakeCollision(gs: ref GameState, duck_id: i32) -> () = {
+    print("HALO\n");
     if (gs.ducks.at(duck_id).is_wet) return;
     gs.ducks.at(duck_id).is_wet = true;
-
 
     var pos = gs.ducks.at(duck_id).getDrawingPosition(gs);
     gs.text_handler.addText(f"wet! (3x)", time(), pos._1 as i32 + playfield_start_x, pos._2 as i32 + playfield_start_y, BLUE);
@@ -149,9 +149,9 @@ fun handleFrame(gs: ref GameState) -> () = {
     var duck_idx = 0;
     while (duck_idx < gs.ducks.length()) {
         var poz = gs.ducks.at(duck_idx).getDrawingPosition(gs);
-        var poz_x = poz._1 as i32 + playfield_width;
-        var poz_y = poz._2 as i32 + playfield_height;
-        if (lake_x <= poz_x < lake_x + gs.lake_size and lake_y <= poz_y < lake_y + gs.lake_size) {
+        var poz_x = poz._1 as i32 + playfield_width - gs.duck_size / 2;
+        var poz_y = poz._2 as i32 + playfield_height - gs.duck_size / 2;
+        if ((lake_x <= poz_x < lake_x + gs.lake_size) and (lake_y <= poz_y < lake_y + gs.lake_size)) {
             handleDuckLakeCollision(gs, duck_idx);
         }
         duck_idx += 1;
