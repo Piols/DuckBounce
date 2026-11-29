@@ -1,14 +1,10 @@
 import grafika;
 
-
-fun randomInt(min: i32, max: i32) -> i32 = 
-    grafika.random(min, max);
-
-fun randPlusMinus() -> i32 = {
-    if (grafika.random(0, 1) == 0) {
-        return -1;
-    } else {
-        return 1;
-    }
+fun randomInt(min: i32, max: i32) -> i32 = {
+	return grafika.random(min, max);
 }
 
+fun randomSign() -> i32 = {
+	if (grafika.random(0, 1) == 0) return -1;
+	return 1;
+}

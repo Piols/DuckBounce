@@ -1,0 +1,145 @@
+import src.array_to_list.*;
+import src.duck.*;
+import src.ethereal_texts.*;
+import src.layout.*;
+import src.random as random;
+import src.simulation.*;
+
+const number_of_upgrades = 4;
+
+namespace UPGRADES {
+	const COUNT = 0;
+	const SPEED = 1;
+	const SIZE = 2;
+	const LAKE = 3;
+}
+
+const full_lake_size = 1000;
+const spawn_margin = 200;
+
+class GameState {
+	sim_state: SimState = SimState.initSimulation();
+
+	upgrade_level: i32[number_of_upgrades];
+	upgrade_costs: List[i32][number_of_upgrades];
+	upgrade_values: List[i32][number_of_upgrades];
+	money: i64 = 1;
+
+	duck_size: i32 = 20;
+	duck_speed: i32 = 50;
+
+	lake_size: i32;
+
+	ducks: List[Duck];
+
+	text_handler: TextHandler;
+
+	fun initUpgrades() -> () = {
+		upgrade_costs[UPGRADES.COUNT]
+			= arrayToList[12]([1, 4, 8, 16, 40, 75, 150, 250, 500, 1000, 5000, 15000]);
+		upgrade_values[UPGRADES.COUNT] = arrayToList[12]([1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]);
+
+		upgrade_costs[UPGRADES.SPEED] = arrayToList[9]([2, 6, 20, 67, 169, 247, 365, 14369, 146543]);
+		upgrade_values[UPGRADES.SPEED] = arrayToList[9]([60, 70, 80, 90, 100, 110, 120, 150, 500]);
+
+		upgrade_costs[UPGRADES.SIZE]
+			= arrayToList[12]([3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 477, 610]);
+		upgrade_values[UPGRADES.SIZE]
+			= arrayToList[12]([25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80]);
+
+		upgrade_costs[UPGRADES.LAKE] = arrayToList[7]([10, 25, 50, 100, 250, 500, 9999]);
+		upgrade_values[UPGRADES.LAKE] = arrayToList[7]([100, 150, 225, 300, 375, 450, 1000]);
+	}
+
+	fun addNewDuck() -> () = {
+		let position = (
+			random.randomInt(spawn_margin, playfield_width - spawn_margin) as f64,
+			random.randomInt(spawn_margin, playfield_height - spawn_margin) as f64
+		);
+		let numbers = sim_state.addDuckBody();
+		var duck = Duck(numbers._1, numbers._2);
+		duck.setPosition(&sim_state, position);
+
+		let speed_x = duck_speed * random.randomSign();
+		let speed_y = duck_speed * random.randomSign();
+		duck.setSpeed(&sim_state, (speed_x as f64, speed_y as f64));
+		duck.applySize(&sim_state, duck_size);
+		ducks.push(duck);
+	}
+
+	fun maxLevel(idx: i32) -> i32 = {
+		return upgrade_costs[idx].length() as i32;
+	}
+
+	fun canUpgrade(idx: i32) -> bool = {
+		let level = upgrade_level[idx];
+		return level < maxLevel(idx) and money >= upgrade_costs[idx].at(level);
+	}
+
+	fun tryUpgrade(idx: i32) -> bool = {
+		if (idx >= number_of_upgrades or not canUpgrade(idx)) return false;
+		money -= upgrade_costs[idx].at(upgrade_level[idx]);
+		applyUpgrade(idx, upgrade_level[idx]);
+		upgrade_level[idx] += 1;
+		return true;
+	}
+
+	fun applyUpgrade(idx: i32, level: i32) -> () = {
+		if (idx == UPGRADES.COUNT) {
+			addNewDuck();
+			return;
+		}
+		if (idx == UPGRADES.SPEED) {
+			duck_speed = upgrade_values[idx].at(level);
+			var duck_idx = 0;
+			while (duck_idx < ducks.length()) {
+				ducks.at(duck_idx).applySpeed(&sim_state, duck_speed);
+				duck_idx += 1;
+			}
+			return;
+		}
+		if (idx == UPGRADES.SIZE) {
+			duck_size = upgrade_values[idx].at(level);
+			var duck_idx = 0;
+			while (duck_idx < ducks.length()) {
+				ducks.at(duck_idx).applySize(&sim_state, duck_size);
+				duck_idx += 1;
+			}
+			return;
+		}
+		if (idx == UPGRADES.LAKE) {
+			lake_size = upgrade_values[idx].at(level);
+			return;
+		}
+	}
+
+	fun cost(idx: i32) -> i64 = {
+		if (upgrade_level[idx] == maxLevel(idx)) return -1;
+		return upgrade_costs[idx].at(upgrade_level[idx]);
+	}
+
+	fun currentValue(idx: i32) -> i32 = {
+		if (idx == UPGRADES.COUNT) return ducks.length() as i32;
+		if (idx == UPGRADES.SPEED) return duck_speed;
+		if (idx == UPGRADES.SIZE) return duck_size;
+		if (idx == UPGRADES.LAKE) return lake_size;
+		return -1;
+	}
+
+	fun isMaxed() -> bool = {
+		var res = true;
+		var idx = 0;
+		while (idx < number_of_upgrades) {
+			res = res and (upgrade_level[idx] == maxLevel(idx));
+			idx += 1;
+		}
+		return res;
+	}
+
+	fun lakePosition() -> (i32, i32) = {
+		return (
+			playfield_start_x + playfield_width / 2 - lake_size / 2,
+			playfield_start_y + playfield_height / 2 - lake_size / 2
+		);
+	}
+}

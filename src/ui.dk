@@ -1,0 +1,165 @@
+import grafika.*;
+import src.collisions.*;
+import src.duck.*;
+import src.game_state.*;
+import src.layout.*;
+
+const button_size = 127;
+const button_gap_size = 100;
+const button_height_offset = 100;
+
+const button_text_size = 40;
+const button_text_offset_size = 5;
+const desc_text_size = 25;
+const money_text_size = 60;
+const ethereal_text_size = 20;
+
+const duck_texture_size = 375;
+
+let upgrade_labels = ["Duck count: ", "Duck speed: ", "Duck size: ", "Lake size: "];
+let upgrade_keys = [KEY_ONE, KEY_TWO, KEY_THREE, KEY_FOUR];
+
+var duck_texture: u64;
+
+fun windowLoop(gs: ref GameState) -> i32 = {
+	if (windowOpen(window_width, window_height, "DuckBounce") != OK) return 1;
+	duck_texture = textureLoad("assets/duck.png")._2;
+	setTargetFps(120);
+	var input = InputState();
+
+	while (not input.closeRequested and not keyPressed(KEY_ESCAPE)) {
+		inputPoll(&input);
+		handleInput(gs);
+		stepPhysics(gs);
+		wetDucksInLake(gs);
+		drawFrame(gs);
+	}
+
+	cleanup();
+	return 0;
+}
+
+fun handleInput(gs: ref GameState) -> () = {
+	var idx = 0;
+	while (idx < number_of_upgrades) {
+		if (keyPressed(upgrade_keys[idx])) gs.tryUpgrade(idx);
+		idx += 1;
+	}
+}
+
+fun drawFrame(gs: ref GameState) -> () = {
+	frameBegin(BROWN);
+
+	let full_lake = gs.lake_size >= full_lake_size;
+	rectangle(
+		playfield_start_x,
+		playfield_start_y,
+		playfield_width,
+		playfield_height,
+		if full_lake then SKYBLUE else DARKGREEN
+	);
+	if (not full_lake) {
+		let lake = gs.lakePosition();
+		rectangle(lake._1, lake._2, gs.lake_size, gs.lake_size, SKYBLUE);
+	}
+
+	drawTextCentered(
+		f"MONEY: ${gs.money}".asSlice(),
+		margin + button_size + button_gap_size / 2,
+		margin + money_text_size / 2,
+		money_text_size,
+		YELLOW
+	);
+
+	if (gs.isMaxed()) {
+		drawTextCentered(
+			f"YOU WIN!!1!".asSlice(),
+			margin + button_size + button_gap_size / 2,
+			window_height - margin - money_text_size / 2,
+			money_text_size,
+			YELLOW
+		);
+	}
+
+	let column_2_x = margin + button_gap_size + button_size;
+	let row_1_y = margin + button_height_offset;
+	let row_2_y = margin + button_height_offset + button_gap_size + button_size;
+	drawButton(gs, UPGRADES.COUNT, margin, row_1_y);
+	drawButton(gs, UPGRADES.SPEED, column_2_x, row_1_y);
+	drawButton(gs, UPGRADES.SIZE, margin, row_2_y);
+	drawButton(gs, UPGRADES.LAKE, column_2_x, row_2_y);
+
+	drawDucks(gs);
+	drawEtherealTexts(gs);
+
+	frameEnd();
+}
+
+fun drawButton(gs: ref GameState, idx: i32, x: i32, y: i32) -> () = {
+	rectangle(x, y, button_size, button_size, if gs.canUpgrade(idx) then WHITE else GRAY);
+	let cost_text = if gs.cost(idx) == -1 then f"MAX" else f"${gs.cost(idx)}";
+	drawTextCentered(
+		cost_text.asSlice(),
+		x + button_size / 2,
+		y + button_size / 2,
+		button_text_size,
+		BLACK
+	);
+	drawTextCentered(
+		f"{upgrade_labels[idx]}{gs.currentValue(idx)}".asSlice(),
+		x + button_size / 2,
+		y + button_size + button_text_offset_size + desc_text_size / 2,
+		desc_text_size,
+		YELLOW
+	);
+}
+
+fun drawDucks(gs: ref GameState) -> () = {
+	var idx = 0;
+	while (idx < gs.ducks.length()) {
+		let duck: ref Duck = gs.ducks.at(idx);
+		let duck_color = if duck.is_wet then 0xada923ffu32 else 0xf0fc03ffu32;
+		drawDuckTexture(duck.screenPosition(&gs.sim_state), gs.duck_size, duck_color);
+		idx += 1;
+	}
+}
+
+fun drawEtherealTexts(gs: ref GameState) -> () = {
+	let texts = gs.text_handler.handleTexts(time());
+	var idx = 0;
+	while (idx < texts.length()) {
+		let text: ref (String, i32, i32, u32) = texts.at(idx);
+		drawTextCentered(text._1.asSlice(), text._2, text._3, ethereal_text_size, text._4);
+		idx += 1;
+	}
+}
+
+# Draws text centered at x, y.
+fun drawTextCentered(text: str, x: i32, y: i32, size: i32, rgba: u32) -> i32 = {
+	var cstr = cString(text);
+	let text_width = raylib.MeasureText(pointerOf(&cstr), size);
+	return textDefault(text, x - (text_width / 2), y - (size / 2), size, rgba);
+}
+
+fun drawDuckTexture(pos: (f64, f64), size: i32, rgba: u32) -> i32 = {
+	let index = resource(duck_texture, TEXTURE, 1i32);
+	if (index < 0i64) return (-index) as i32;
+
+	let source_rect = Rectangle(0f32, 0f32, duck_texture_size as f32, duck_texture_size as f32);
+	let target_rect = Rectangle(
+		pos._1 as f32 + playfield_start_x as f32 - (size / 2) as f32,
+		pos._2 as f32 + playfield_start_y as f32 - (size / 2) as f32,
+		size as f32,
+		size as f32
+	);
+
+	raylib.DrawTexturePro(
+		state.slots.at(index).texture,
+		source_rect,
+		target_rect,
+		Vector2(),
+		0f32,
+		color(rgba)
+	);
+	return OK;
+}

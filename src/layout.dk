@@ -1,0 +1,10 @@
+const window_width = 1450;
+const window_height = 800;
+
+const margin = 100;
+
+const playfield_width = 846;
+const playfield_height = 600;
+
+const playfield_start_x = window_width - margin - playfield_width;
+const playfield_start_y = window_height - margin - playfield_height;

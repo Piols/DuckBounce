@@ -1,20 +1,17 @@
-import core.builtins.*;
-import gameObjects.*;
 import grafika;
-import handler;
+import game_state.*;
+import ui;
 
 extern ("C") fundecl time(_: cptr u8) -> i64;
 
 fun main() = {
-    var t_null: cptr u8;
-    grafika.randomSeed(time(t_null) as u32);
+	var no_output: cptr u8;
+	grafika.randomSeed(time(no_output) as u32);
 
-    var gs: GameState;
-    gs.initiate();
+	var gs: GameState;
+	gs.initUpgrades();
+	gs.sim_state.addPlayfield();
 
-    gs.initializeWalls();
-
-
-    handler.windowLoop(&gs);
-    return 0;
+	ui.windowLoop(&gs);
+	return 0;
 }

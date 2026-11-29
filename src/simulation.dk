@@ -1,216 +1,163 @@
-import src.gameObjects.*;
-
-import fizyka.start as start;
+import core.panicking as p;
 import fizyka.gra as gra;
 import fizyka.kola.*;
-import fizyka.zbior.*;
-import core.panicking as p;
-
-import src.random as r;
+import fizyka.start as start;
+import fizyka.swiat as swiat;
 import fizyka.wielokaty as wielokaty;
+import fizyka.zbior.*;
+import src.layout.*;
 
-# tmp import:
-import src.handler as h;
-import grafika.*;
-
-
-namespace CONTACT {
-    const OTHER = 0;
-    const DUCK_WALL = 1;
-    const DUCK_DUCK = 2;
-}
-class ContactInfo {
-    kind: i32 = CONTACT.OTHER;
-    # Duck indices in gs.ducks; for DUCK_WALL only duck_a is set.
-    duck_a: i32 = -1;
-    duck_b: i32 = -1;
-}
-
-fun classifyContact(gs: ref GameState, event: gra.ContactBegin) -> ContactInfo = {
-    let first = duckIndex(gs, event.shapeA);
-    let second = duckIndex(gs, event.shapeB);
-    if (first >= 0 and second >= 0) return ContactInfo(CONTACT.DUCK_DUCK, first, second);
-    if (first >= 0 and isWall(gs, event.shapeB)) return ContactInfo(CONTACT.DUCK_WALL, first, -1);
-    if (second >= 0 and isWall(gs, event.shapeA)) return ContactInfo(CONTACT.DUCK_WALL, second, -1);
-    return ContactInfo();
-}
-
-fun duckIndex(gs: ref GameState, shape: gra.ShapeNumber) -> i32 = {
-    let owner = gra.shapeBody(gs.sim_state.game_session.world, shape).number;
-    var idx = 0;
-    while (idx < gs.ducks.length()) {
-        if (sameBody(gs.ducks.at(idx).body_number, owner)) return idx as i32;
-        idx += 1;
-    }
-    return -1;
-}
-
-fun sameBody(a: gra.BodyNumber, b: gra.BodyNumber) -> bool = {
-    return a.slot == b.slot and equalKey(a.birthTicket, b.birthTicket);
-}
-
-# Walls are the only static bodies with solid shapes (body type 0); ducks are dynamic (type 2).
-fun isWall(gs: ref GameState, shape: gra.ShapeNumber) -> bool = {
-    let owner = gra.shapeBody(gs.sim_state.game_session.world, shape).number;
-    return gra.lookupBody(gs.sim_state.game_session.world, owner).value.bodyType == 0i32;
-}
-
-class SimState {
-    game_session: start.GameSession;
-    
-    wall_objects: List[gra.BodyNumber]; 
-    corner_sensors: List[gra.ShapeNumber];
-
-    global fun initSimulation() -> SimState = {
-        var settings = start.GameSettings();
-        settings.physics.gravity = Vec2(0.0, 0.0);
-        settings.physics.contactDampingRatio = 0.0 as f32;
-
-        var game_result = start.openGame(settings);
-        if (game_result.status != gra.OK) p.panic();
-
-        gra.setRestitutionThreshold(game_result.session.world, 0 as f32);
-
-        var empty_list: List[gra.BodyNumber];
-        var empty_sensors: List[gra.ShapeNumber];
-        return SimState(
-            game_session = game_result.session,
-            wall_objects = move empty_list,
-            corner_sensors = move empty_sensors
-        );
-    }
-
-    SimState.destroy() = {
-        start.closeGame(&game_session);
-    }
-
-    fun addWall(from: Vec2, to: Vec2) -> () = {
-        var settings = start.ObjectSettings();
-        settings.dynamic = false;
-        settings.restitution = 1.0 as f32;
-        settings.friction = 0.0;
-        var half_size = Vec2((to.x - from.x)/2.0, (to.y - from.y)/2.0);
-        var center = Vec2((to.x + from.x)/2.0, (to.y + from.y)/2.0);
-
-        if (half_size.x <= 0.0 or half_size.y <= 0.0) {
-            print(f"{from} -> {to}\n");
-            print(f"Invalid wall size! {half_size}\n");
-            p.panic();
-        }
-        
-        var add_res: gra.PairResult = start.addBox(
-            &game_session,
-            center, 
-            half_size,
-            settings
-        );
-
-        if (add_res.status != gra.OK) p.panic();
-
-        var wall_number = add_res.body.number;
-
-        wall_objects.push(wall_number);
-
-        # print("added Wall!!\n");
-    }
-
-    fun addBall() -> (gra.BodyNumber, gra.ShapeNumber) = {
-        var settings = start.ObjectSettings();
-        settings.restitution = 1.0;
-        settings.fixedRotation = true;
-        settings.friction = 0.0;
-
-        var add_res: gra.PairResult = start.addBox(
-            &game_session, 
-            Vec2(0.0, 0.0),
-            Vec2((100.0 / 50.0 / 2.0) as f32, (100.0 / 50.0 / 2.0) as f32),
-            settings
-        );
-        if (add_res.status != gra.OK) p.panic();
-
-        gra.enableBodyContactEvents(game_session.world, add_res.body.number, true);
-        # Ducks must opt in to be seen by sensors (corner zones).
-        gra.enableSensorEvents(game_session.world, add_res.shape.number, true);
-        return (add_res.body.number, add_res.shape.number);
-    }
-
-    # Invisible static box between two world points: it does not block ducks,
-    # it only reports (via copySensorEvents) when a duck starts to overlap it.
-    fun addCornerSensor(from: Vec2, to: Vec2) -> () = {
-        var options = start.ObjectSettings();
-        options.dynamic = false;
-        var shape = gra.circleShape(0.0, 1.0);
-        shape.shapeType = 3i32;   # 3 = polygon, as in start.addBox
-        shape.polygon = wielokaty.b2MakeBox((to.x - from.x) / 2.0, (to.y - from.y) / 2.0);
-        shape.isSensor = true;
-        shape.enableSensorEvents = true;
-        let center = Vec2((to.x + from.x) / 2.0, (to.y + from.y) / 2.0);
-        let added = gra.createBodyWithShape(game_session.world, start.objectBody(center, options), shape, true, false, Key64());
-        if (added.status != gra.OK) p.panic();
-        corner_sensors.push(added.shape.number);
-    }
-
-}
-
+const pixels_per_metre = 50.0;
+const wall_thickness_px = 50.0;
 
 # A duck hits a corner when it bounces off a wall at most this many screen
 # pixels from the corner. Exact hits are very rare, so keep a margin.
 # Corner zones are squares with this side, touching both walls.
 const corner_size_px = 5.0;
 
+fun screenLengthToPhysics(length: f64) -> f64 = {
+	return length / pixels_per_metre;
+}
+
+fun sameBody(a: gra.BodyNumber, b: gra.BodyNumber) -> bool = {
+	return a.slot == b.slot and equalKey(a.birthTicket, b.birthTicket);
+}
+
 fun sameShape(a: gra.ShapeNumber, b: gra.ShapeNumber) -> bool = {
-    return a.slot == b.slot and equalKey(a.birthTicket, b.birthTicket);
+	return a.slot == b.slot and equalKey(a.birthTicket, b.birthTicket);
 }
 
-# True when the duck overlaps one of the corner zones right now
-# (sensor overlaps are updated at the end of every physics step).
-fun inCornerZone(gs: ref GameState, duck_id: i32) -> bool = {
-    let duck_shape = gs.ducks.at(duck_id).shape_number;
-    var idx = 0;
-    while (idx < gs.sim_state.corner_sensors.length()) {
-        let overlaps = gra.sensorOverlaps(gs.sim_state.game_session.world, gs.sim_state.corner_sensors.at(idx));
-        var o: i64 = 0;
-        while (o < overlaps.values.length()) {
-            if (sameShape(overlaps.values.at(o).number, duck_shape)) return true;
-            o += 1;
-        }
-        idx += 1;
-    }
-    return false;
+fun boxShape(half_width: f32, half_height: f32) -> swiat.ShapeRecord = {
+	var shape = gra.circleShape(0.0, 1.0);
+	shape.shapeType = 3i32; # 3 = polygon, as in start.addBox
+	shape.polygon = wielokaty.b2MakeBox(half_width, half_height);
+	return shape;
 }
 
-namespace WALL_HIT {
-    const WALL = 0;          # ordinary bounce
-    const CORNER = 1;        # first wall of a corner: pay for the corner
-    const SAME_CORNER = 2;   # second wall of the same corner: already paid
-}
+class SimState {
+	game_session: start.GameSession;
 
-# Decides what a duck-wall contact means. A corner is decided at the moment
-# of the bounce, so the corner always gets the duck's multipliers.
-fun wallHit(gs: ref GameState, duck_id: i32) -> i32 = {
-    if (not inCornerZone(gs, duck_id)) return WALL_HIT.WALL;
-    if (gs.ducks.at(duck_id).in_corner) return WALL_HIT.SAME_CORNER;
-    gs.ducks.at(duck_id).in_corner = true;
-    return WALL_HIT.CORNER;
-}
+	walls: List[gra.BodyNumber];
+	corner_sensors: List[gra.ShapeNumber];
 
-# Duck from a corner sensor event, or -1 when the event is about something else.
-fun cornerDuck(gs: ref GameState, event: gra.SensorTouch) -> i32 = {
-    var idx = 0;
-    while (idx < gs.sim_state.corner_sensors.length()) {
-        if (sameShape(gs.sim_state.corner_sensors.at(idx), event.sensor)) return duckIndex(gs, event.visitor);
-        idx += 1;
-    }
-    return -1;
-}
+	global fun initSimulation() -> SimState = {
+		var settings = start.GameSettings();
+		settings.physics.gravity = Vec2(0.0, 0.0);
+		settings.physics.contactDampingRatio = 0.0 as f32;
 
-fun addDuck(gs: ref GameState, screen_position: (f32, f32), base_speed: i32, size: i32) = {
-    let numbers = gs.sim_state.addBall();
-    gs.ducks.push(Duck(numbers._1, numbers._2));
-    gs.ducks.at(gs.ducks.length() - 1).setPosition(gs, screen_position);
+		var game_result = start.openGame(settings);
+		if (game_result.status != gra.OK) p.panic();
 
-    var speed_x = base_speed * r.randPlusMinus();
-    var speed_y = base_speed * r.randPlusMinus();
-    gs.ducks.at(gs.ducks.length() - 1).setSpeed(gs, (speed_x as f32, speed_y as f32));
-    gs.ducks.at(gs.ducks.length() - 1).upgradeSize(gs);
+		gra.setRestitutionThreshold(game_result.session.world, 0 as f32);
+
+		var empty_walls: List[gra.BodyNumber];
+		var empty_sensors: List[gra.ShapeNumber];
+		return SimState(
+			game_session = game_result.session,
+			walls = move empty_walls,
+			corner_sensors = move empty_sensors
+		);
+	}
+
+	SimState.destroy() = {
+		start.closeGame(&game_session);
+	}
+
+	fun toWorld(screen_point: (f64, f64)) -> gra.Vec2 = {
+		var res = start.toWorld(
+			&game_session,
+			gra.Vec2(screen_point._1 as f32, screen_point._2 as f32)
+		);
+
+		if (res.status != gra.OK) {
+			print("Bad to World!\n");
+			p.panic();
+		}
+		return res.value;
+	}
+
+	fun toScreen(world_point: gra.Vec2) -> (f64, f64) = {
+		let screen_point = start.toScreen(&game_session, world_point).value;
+		return (screen_point.x as f64, screen_point.y as f64);
+	}
+
+	fun addPlayfield() -> () = {
+		var right = playfield_width as f64;
+		var bottom = playfield_height as f64;
+		var thickness = wall_thickness_px;
+
+		addWall(toWorld((0.0, 0.0)), toWorld((right, -thickness)));
+		addWall(toWorld((-thickness, bottom)), toWorld((0.0, 0.0)));
+		addWall(toWorld((0.0, bottom + thickness)), toWorld((right, bottom)));
+		addWall(toWorld((right, bottom)), toWorld((right + thickness, 0.0)));
+
+		# Corner zones: small squares inside the playfield, touching both walls.
+		let c = corner_size_px;
+		addCornerSensor(toWorld((0.0, c)), toWorld((c, 0.0)));
+		addCornerSensor(toWorld((right - c, c)), toWorld((right, 0.0)));
+		addCornerSensor(toWorld((0.0, bottom)), toWorld((c, bottom - c)));
+		addCornerSensor(toWorld((right - c, bottom)), toWorld((right, bottom - c)));
+	}
+
+	fun addWall(from: Vec2, to: Vec2) -> () = {
+		var settings = start.ObjectSettings();
+		settings.dynamic = false;
+		settings.restitution = 1.0;
+		settings.friction = 0.0;
+		var half_size = Vec2((to.x - from.x) / 2.0, (to.y - from.y) / 2.0);
+		var center = Vec2((to.x + from.x) / 2.0, (to.y + from.y) / 2.0);
+
+		if (half_size.x <= 0.0 or half_size.y <= 0.0) {
+			print(f"{from} -> {to}\n");
+			print(f"Invalid wall size! {half_size}\n");
+			p.panic();
+		}
+
+		let added = start.addBox(&game_session, center, half_size, settings);
+		if (added.status != gra.OK) p.panic();
+
+		walls.push(added.body.number);
+	}
+
+	fun addDuckBody() -> (gra.BodyNumber, gra.ShapeNumber) = {
+		var settings = start.ObjectSettings();
+		settings.restitution = 1.0;
+		settings.fixedRotation = true;
+		settings.friction = 0.0;
+
+		let half_size = (screenLengthToPhysics(100.0) / 2.0) as f32;
+		let added = start.addBox(
+			&game_session,
+			Vec2(0.0, 0.0),
+			Vec2(half_size, half_size),
+			settings
+		);
+		if (added.status != gra.OK) p.panic();
+
+		gra.enableBodyContactEvents(game_session.world, added.body.number, true);
+		# Ducks must opt in to be seen by sensors (corner zones).
+		gra.enableSensorEvents(game_session.world, added.shape.number, true);
+		return (added.body.number, added.shape.number);
+	}
+
+	# Invisible static box between two world points: it does not block ducks,
+	# it only reports (via copySensorEvents) when a duck starts to overlap it.
+	fun addCornerSensor(from: Vec2, to: Vec2) -> () = {
+		var options = start.ObjectSettings();
+		options.dynamic = false;
+		var shape = boxShape((to.x - from.x) / 2.0, (to.y - from.y) / 2.0);
+		shape.isSensor = true;
+		shape.enableSensorEvents = true;
+		let center = Vec2((to.x + from.x) / 2.0, (to.y + from.y) / 2.0);
+		let added = gra.createBodyWithShape(
+			game_session.world,
+			start.objectBody(center, options),
+			shape,
+			true,
+			false,
+			Key64()
+		);
+		if (added.status != gra.OK) p.panic();
+		corner_sensors.push(added.shape.number);
+	}
 }

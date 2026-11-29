@@ -1,0 +1,55 @@
+import fizyka.gra as gra;
+import src.simulation.*;
+
+class Duck {
+	body_number: gra.BodyNumber;
+	shape_number: gra.ShapeNumber;
+	is_wet: bool = false;
+	bounce_count: i32 = 0;
+	# Already paid for the corner it is in now (both walls of a corner report a contact).
+	in_corner: bool = false;
+
+	fun physicsPosition(sim: ref SimState) -> gra.Vec2 = {
+		let body = gra.lookupBody(sim.game_session.world, body_number);
+		return body.value.transform.p;
+	}
+
+	fun screenPosition(sim: ref SimState) -> (f64, f64) = {
+		return sim.toScreen(physicsPosition(sim));
+	}
+
+	fun setPosition(sim: ref SimState, screen_position: (f64, f64)) -> () = {
+		gra.setTransform(
+			sim.game_session.world,
+			body_number,
+			sim.toWorld(screen_position),
+			gra.Rot(1.0, 0.0)
+		);
+	}
+
+	fun setSpeed(sim: ref SimState, screen_speed: (f64, f64)) -> () = {
+		gra.setLinearVelocity(
+			sim.game_session.world,
+			body_number,
+			gra.Vec2(
+				screenLengthToPhysics(screen_speed._1) as f32,
+				screenLengthToPhysics(screen_speed._2) as f32
+			)
+		);
+	}
+
+	fun applySpeed(sim: ref SimState, speed: i32) -> () = {
+		let body = gra.lookupBody(sim.game_session.world, body_number);
+		let old_speed = body.value.linearVelocity;
+
+		let sign_x = if old_speed.x >= 0.0 then 1.0 else -1.0;
+		let sign_y = if old_speed.y >= 0.0 then 1.0 else -1.0;
+
+		setSpeed(sim, (sign_x * speed as f64, sign_y * speed as f64));
+	}
+
+	fun applySize(sim: ref SimState, size: i32) -> () = {
+		let half_size = size as f32 / pixels_per_metre as f32 / 2.0;
+		gra.replaceGeometry(sim.game_session.world, shape_number, boxShape(half_size, half_size));
+	}
+}

@@ -1,0 +1,196 @@
+import fizyka.gra as gra;
+import fizyka.start as start;
+import grafika.*;
+import src.game_state.*;
+import src.layout.*;
+import src.simulation.*;
+
+namespace CONTACT {
+	const OTHER = 0;
+	const DUCK_WALL = 1;
+	const DUCK_DUCK = 2;
+}
+
+class ContactInfo {
+	kind: i32 = CONTACT.OTHER;
+	# Duck indices in gs.ducks; for DUCK_WALL only duck_a is set.
+	duck_a: i32 = -1;
+	duck_b: i32 = -1;
+}
+
+fun classifyContact(gs: ref GameState, event: gra.ContactBegin) -> ContactInfo = {
+	let first = duckIndex(gs, event.shapeA);
+	let second = duckIndex(gs, event.shapeB);
+	if (first >= 0 and second >= 0) return ContactInfo(CONTACT.DUCK_DUCK, first, second);
+	if (first >= 0 and isWall(gs, event.shapeB)) return ContactInfo(CONTACT.DUCK_WALL, first, -1);
+	if (second >= 0 and isWall(gs, event.shapeA)) return ContactInfo(CONTACT.DUCK_WALL, second, -1);
+	return ContactInfo();
+}
+
+fun duckIndex(gs: ref GameState, shape: gra.ShapeNumber) -> i32 = {
+	let owner = gra.shapeBody(gs.sim_state.game_session.world, shape).number;
+	var idx = 0;
+	while (idx < gs.ducks.length()) {
+		if (sameBody(gs.ducks.at(idx).body_number, owner)) return idx;
+		idx += 1;
+	}
+	return -1;
+}
+
+# Walls are the only static bodies with solid shapes (body type 0); ducks are dynamic (type 2).
+fun isWall(gs: ref GameState, shape: gra.ShapeNumber) -> bool = {
+	let owner = gra.shapeBody(gs.sim_state.game_session.world, shape).number;
+	return gra.lookupBody(gs.sim_state.game_session.world, owner).value.bodyType == 0i32;
+}
+
+# True when the duck overlaps one of the corner zones right now
+# (sensor overlaps are updated at the end of every physics step).
+fun inCornerZone(gs: ref GameState, duck_id: i32) -> bool = {
+	let duck_shape = gs.ducks.at(duck_id).shape_number;
+	var sensor_idx = 0;
+	while (sensor_idx < gs.sim_state.corner_sensors.length()) {
+		let overlaps = gra.sensorOverlaps(
+			gs.sim_state.game_session.world,
+			gs.sim_state.corner_sensors.at(sensor_idx)
+		);
+		var overlap_idx = 0;
+		while (overlap_idx < overlaps.values.length()) {
+			if (sameShape(overlaps.values.at(overlap_idx).number, duck_shape)) return true;
+			overlap_idx += 1;
+		}
+		sensor_idx += 1;
+	}
+	return false;
+}
+
+namespace WALL_HIT {
+	const WALL = 0; # ordinary bounce
+	const CORNER = 1; # first wall of a corner: pay for the corner
+	const SAME_CORNER = 2; # second wall of the same corner: already paid
+}
+
+# Decides what a duck-wall contact means. A corner is decided at the moment
+# of the bounce, so the corner always gets the duck's multipliers.
+fun wallHit(gs: ref GameState, duck_id: i32) -> i32 = {
+	if (not inCornerZone(gs, duck_id)) return WALL_HIT.WALL;
+	if (gs.ducks.at(duck_id).in_corner) return WALL_HIT.SAME_CORNER;
+	gs.ducks.at(duck_id).in_corner = true;
+	return WALL_HIT.CORNER;
+}
+
+# Duck from a corner sensor event, or -1 when the event is about something else.
+fun cornerDuck(gs: ref GameState, event: gra.SensorTouch) -> i32 = {
+	var idx = 0;
+	while (idx < gs.sim_state.corner_sensors.length()) {
+		if (sameShape(gs.sim_state.corner_sensors.at(idx), event.sensor)) {
+			return duckIndex(gs, event.visitor);
+		}
+		idx += 1;
+	}
+	return -1;
+}
+
+fun stepPhysics(gs: ref GameState) -> () = {
+	let physics_budget = start.queueTime(
+		&gs.sim_state.game_session,
+		(frameTime() * 1000000000.0) as i64
+	);
+
+	var step = 0;
+	while (step < physics_budget.steps) {
+		start.tick(&gs.sim_state.game_session);
+		step += 1;
+
+		handleContacts(gs);
+		handleCornerExits(gs);
+	}
+}
+
+fun handleContacts(gs: ref GameState) -> () = {
+	let events = gra.copyContactEvents(gs.sim_state.game_session.world);
+	var idx = 0;
+	while (idx < events.begin.length()) {
+		let contact = classifyContact(gs, events.begin.at(idx));
+
+		if (contact.kind == CONTACT.DUCK_DUCK) {
+			handleDuckDuckCollision(gs, contact.duck_a);
+			handleDuckDuckCollision(gs, contact.duck_b);
+		}
+		if (contact.kind == CONTACT.DUCK_WALL) {
+			let hit = wallHit(gs, contact.duck_a);
+			if (hit == WALL_HIT.WALL) handleDuckWallCollision(gs, contact.duck_a);
+			if (hit == WALL_HIT.CORNER) handleDuckCornerCollision(gs, contact.duck_a);
+		}
+
+		idx += 1;
+	}
+}
+
+# A duck that leaves a corner zone can score that corner again later.
+fun handleCornerExits(gs: ref GameState) -> () = {
+	let sensor_events = gra.copySensorEvents(gs.sim_state.game_session.world);
+	var idx = 0;
+	while (idx < sensor_events.endEvents.length()) {
+		let left_duck = cornerDuck(gs, sensor_events.endEvents.at(idx));
+		if (left_duck >= 0) gs.ducks.at(left_duck).in_corner = false;
+		idx += 1;
+	}
+}
+
+fun wetDucksInLake(gs: ref GameState) -> () = {
+	let lake = gs.lakePosition();
+	var duck_idx = 0;
+	while (duck_idx < gs.ducks.length()) {
+		let pos = gs.ducks.at(duck_idx).screenPosition(&gs.sim_state);
+		let pos_x = pos._1 as i32 + playfield_start_x;
+		let pos_y = pos._2 as i32 + playfield_start_y;
+		if ((lake._1 <= pos_x < lake._1 + gs.lake_size) and (lake._2 <= pos_y < lake._2 + gs.lake_size)) {
+			handleDuckLakeCollision(gs, duck_idx);
+		}
+		duck_idx += 1;
+	}
+}
+
+fun showDuckText(gs: ref GameState, duck_id: i32, text: String, rgba: u32) -> () = {
+	let pos = gs.ducks.at(duck_id).screenPosition(&gs.sim_state);
+	gs.text_handler.addText(
+		move text,
+		time(),
+		pos._1 as i32 + playfield_start_x,
+		pos._2 as i32 + playfield_start_y,
+		rgba
+	);
+}
+
+fun payForBounce(gs: ref GameState, duck_id: i32, base: i32) -> i32 = {
+	var res = base;
+	if (gs.ducks.at(duck_id).is_wet) {
+		res *= 3;
+		gs.ducks.at(duck_id).is_wet = false;
+	}
+	res *= 2 ** gs.ducks.at(duck_id).bounce_count;
+	gs.ducks.at(duck_id).bounce_count = 0;
+	gs.money += res;
+	return res;
+}
+
+fun handleDuckDuckCollision(gs: ref GameState, duck_id: i32) -> () = {
+	gs.ducks.at(duck_id).bounce_count += 1;
+	showDuckText(gs, duck_id, f"Quack {2 ** gs.ducks.at(duck_id).bounce_count}x!", YELLOW);
+}
+
+fun handleDuckWallCollision(gs: ref GameState, duck_id: i32) -> () = {
+	let res = payForBounce(gs, duck_id, 1);
+	showDuckText(gs, duck_id, f"${res} bounce!", WHITE);
+}
+
+fun handleDuckCornerCollision(gs: ref GameState, duck_id: i32) -> () = {
+	let res = payForBounce(gs, duck_id, 10);
+	showDuckText(gs, duck_id, f"${res} C O R N E R! 10x", 0xff1010ffu32);
+}
+
+fun handleDuckLakeCollision(gs: ref GameState, duck_id: i32) -> () = {
+	if (gs.ducks.at(duck_id).is_wet) return;
+	gs.ducks.at(duck_id).is_wet = true;
+	showDuckText(gs, duck_id, f"wet! (3x)", BLUE);
+}

@@ -1,0 +1,37 @@
+const text_lifetime = 1.5f64;
+const text_rise = 50f32;
+const text_offset = 25i32;
+
+class EtherealText {
+	text: String;
+	start: f64;
+	x: i32;
+	y: i32;
+	color: u32;
+}
+
+class TextHandler {
+	texts: List[EtherealText];
+
+	fun addText(text: String, time: f64, x: i32, y: i32, color: u32) -> () = {
+		texts.push(EtherealText(move text, time, x, y - text_offset, color));
+	}
+
+	fun handleTexts(time: f64) -> List[(String, i32, i32, u32)] = {
+		var alive_texts: List[EtherealText];
+		var res: List[(String, i32, i32, u32)];
+		var idx = 0;
+		while (idx < texts.length()) {
+			let et: ref EtherealText = texts.at(idx);
+			if (et.start + text_lifetime <= time) {
+				idx += 1;
+				continue;
+			}
+			res.push((copy et.text, et.x, et.y - (((time - et.start) / text_lifetime) * text_rise) as i32, et.color));
+			alive_texts.push(copy et);
+			idx += 1;
+		}
+		texts = move alive_texts;
+		return res;
+	}
+}
