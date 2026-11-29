@@ -15,17 +15,13 @@ const wall_thickness_px = 50.0;
 # Corner zones are squares with this side, touching both walls.
 const corner_size_px = 5.0;
 
-fun screenLengthToPhysics(length: f64) -> f64 = {
-	return length / pixels_per_metre;
-}
+fun screenLengthToPhysics(length: f64) -> f64 = length / pixels_per_metre;
 
-fun sameBody(a: gra.BodyNumber, b: gra.BodyNumber) -> bool = {
-	return a.slot == b.slot and equalKey(a.birthTicket, b.birthTicket);
-}
+fun sameBody(a: gra.BodyNumber, b: gra.BodyNumber) -> bool =
+	a.slot == b.slot and equalKey(a.birthTicket, b.birthTicket);
 
-fun sameShape(a: gra.ShapeNumber, b: gra.ShapeNumber) -> bool = {
-	return a.slot == b.slot and equalKey(a.birthTicket, b.birthTicket);
-}
+fun sameShape(a: gra.ShapeNumber, b: gra.ShapeNumber) -> bool =
+	a.slot == b.slot and equalKey(a.birthTicket, b.birthTicket);
 
 fun boxShape(half_width: f32, half_height: f32) -> swiat.ShapeRecord = {
 	var shape = gra.circleShape(0.0, 1.0);
